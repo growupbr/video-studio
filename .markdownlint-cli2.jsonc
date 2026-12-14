@@ -1,0 +1,11 @@
+{
+  "config": {
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false },
+    "MD024": { "siblings_only": true },
+    "MD029": false,
+    "MD033": { "allowed_elements": ["a"] }
+  },
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "ignores": ["**/node_modules/**", "CLAUDE.md"]
+}
