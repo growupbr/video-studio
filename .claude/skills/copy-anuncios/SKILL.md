@@ -1,6 +1,6 @@
 ---
 name: copy-anuncios
-description: Escreve a copy de anúncio pago e o roteiro de vídeo de anúncio de qualquer marca (Meta, Google, TikTok, YouTube, reels patrocinado), na voz e nos fatos do perfil da marca. Use quando o destino for anúncio pago e o pedido for roteiro, gancho, título, texto principal, descrição, RSA, legenda ou prompt com texto na imagem. Roteiro de Reels orgânico fica com a reels-organico.
+description: Escreve a copy de anúncio pago e o roteiro de vídeo de anúncio de qualquer marca (Meta, Google, TikTok, YouTube, reels patrocinado), na voz e nos fatos do perfil da marca. Use quando o destino for anúncio pago e o pedido for roteiro, gancho, título, texto principal, descrição, RSA, legenda ou o texto do anúncio estático. O prompt de imagem fica com a criativo-estatico; roteiro de Reels orgânico, com a reels-organico.
 ---
 
 # Copy de anúncio e roteiro
@@ -11,7 +11,8 @@ Método: `criativos-anuncio` (o ângulo, o formato e as variações), `copywriti
 ## Antes de escrever
 
 1. Ler o perfil da marca inteiro: produtos, voz, "Nunca", visual.
-2. Ler a linha da rodada em `brands/<marca>/rounds/`: o ângulo, a origem e o nível de consciência.
+2. Ler a linha da rodada em `brands/<marca>/rounds/`, a de vídeo ou a `-estatico.md`: o ângulo, a
+   origem e o nível de consciência.
 3. Toda data, preço, prazo e número sai da fonte que o perfil aponta, nunca da memória.
 
 ## A matriz de ângulos
@@ -60,11 +61,11 @@ Título de até 40 caracteres, descrição de até 30.
 
 Títulos de até 30, descrições de até 90. Cada título faz sentido sozinho e em qualquer ordem.
 
-## Prompt com texto na imagem
+## Texto do anúncio estático
 
-Sempre: `Todo o texto em português do Brasil. Escreva exatamente: "<frase>". Nenhum outro texto.`
-Com foto real do produto anexada, a instrução diz que o produto não pode ser redesenhado. Depois de
-gerar, comparar o produto com a foto original; se mudou, descartar.
+A headline e o design do estático saem do brief da `criativo-estatico`, que também escreve o prompt
+de imagem. Aqui sai só o texto que acompanha a imagem no anúncio: texto principal, título e
+descrição, nos limites de "Texto principal (Meta)".
 
 ## Checagem final
 

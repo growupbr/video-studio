@@ -81,6 +81,7 @@ require_skill criativos-anuncio "vem neste repositório"
 require_skill copy-anuncios "vem neste repositório"
 require_skill analise-trafego "vem neste repositório"
 require_skill reels-organico "vem neste repositório"
+require_skill criativo-estatico "vem neste repositório"
 
 echo
 if [ "$missing" -eq 0 ]; then

@@ -1,6 +1,6 @@
 ---
 name: reels-organico
-description: Planeja, roteiriza e lê o resultado de Reels orgânico de qualquer marca no formato de demonstração-teste com palavra-chave, na voz e nos fatos do perfil da marca. Use quando o destino do vídeo for post orgânico (Reels do perfil, post, conteúdo orgânico) e o pedido for pauta, roteiro, gancho, capa, legenda, mensagem da DM ou análise de um post orgânico. Anúncio pago fica com a criativos-anuncio.
+description: Planeja, roteiriza e lê o resultado de Reels orgânico de qualquer marca no formato de demonstração-teste com palavra-chave, na voz e nos fatos do perfil da marca. Use quando o destino do vídeo for post orgânico (Reels do perfil, post, conteúdo orgânico) e o pedido for pauta, roteiro, gancho, capa, legenda, mensagem da DM ou análise de um post orgânico. Só vídeo orgânico. Vídeo de anúncio fica com a criativos-anuncio; post e carrossel, com a criativo-estatico.
 ---
 
 # Reels orgânico
@@ -129,7 +129,8 @@ gancho, e os vencedores do histórico para repetir com assunto novo. Ângulo sem
 como palpite.
 
 O ritmo é o do perfil. Sem ritmo registrado, a sugestão é 3 reels de demonstração por semana e o
-melhor teste da semana reaproveitado em carrossel ou stories nos outros dias. Os dias e a janela de
+melhor teste da semana reaproveitado em carrossel ou stories nos outros dias; o carrossel e o post
+saem da `criativo-estatico`. Os dias e a janela de
 publicação também vêm do perfil; se ele não tiver, a pauta pergunta ou marca o horário como
 hipótese a testar.
 
@@ -146,19 +147,20 @@ aqui: plano misturado com medição contamina a mediana. As decisões desta skil
 
 | Coluna | O que guarda |
 | --- | --- |
-| data, assunto, ângulo, palavra-chave, link | o post |
+| data, formato, assunto, ângulo, palavra-chave, link | o post; formato é `reels`, `post` ou `carrossel` |
 | visualizações, espectadores únicos, interações, comentários, compartilhamentos, salvamentos | o alcance e o engajamento do próprio perfil |
 | visitas ao perfil, cliques no link, novos seguidores | o que o post levou ao perfil |
 | palavras-chave comentadas, DMs iniciadas | a conversão do formato |
 | data da coleta | o dia em que os números foram lidos |
 
-Métrica que a conta não mostra é `indisponível`, nunca 0, e fica fora da mediana.
+Métrica que a conta não mostra é `indisponível`, nunca 0, e fica fora da mediana. Linha antiga sem
+formato conta como `reels`.
 
 ## Leitura do resultado
 
 Os números são do próprio perfil, coletados com data. A comparação é com a mediana do próprio
-perfil no período e com o desvio de cada post em relação a ela, nunca com o número absoluto de
-outro perfil.
+perfil no período, no mesmo formato, e com o desvio de cada post em relação a ela, nunca com o
+número absoluto de outro perfil.
 
 Palavra-chave comentada e DM iniciada são a conversão do formato. Volume de comentário de
 palavra-chave não é comunidade: é o formato funcionando.

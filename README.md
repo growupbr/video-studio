@@ -62,6 +62,17 @@ decide quem planeja, quem escreve e como o resultado é lido:
 O destino fica gravado em `projects/<AAAA-MM-DD_nome>/project.json`. Um mesmo bruto pode virar um
 anúncio e um Reels: são dois projetos, cada um com a sua chamada.
 
+Imagem também tem destino. Cada combinação de destino e formato tem a sua skill:
+
+| Destino × formato | Skill |
+| --- | --- |
+| Anúncio, vídeo | `criativos-anuncio` |
+| Anúncio, estático | `criativo-estatico` |
+| Orgânico, Reels | `reels-organico` |
+| Orgânico, post ou carrossel | `criativo-estatico` |
+
+Quando o pedido diz só "criativo", o Claude pergunta o destino e o formato.
+
 ### O primeiro anúncio
 
 1. Peça: "planeja um anúncio pago de `<produto>` para `<marca>`".
@@ -69,6 +80,17 @@ anúncio e um Reels: são dois projetos, cada um com a sua chamada.
 3. Grave, ou gere o avatar, e ponha o bruto em `projects/<AAAA-MM-DD_nome>/`.
 4. Peça a edição. O vídeo sai renderizado em `_CLAUDE/`.
 5. Depois que o anúncio rodar, mande o export do Gerenciador de Anúncios para a leitura.
+
+### O primeiro estático
+
+1. Confira em `brands/<marca>/brand.md` a seção "Visual" e as colunas de "Os produtos". O Claude
+   para e aponta o campo que faltar.
+2. Peça: "planeja estáticos de anúncio de `<produto>` para `<marca>`", ou "post orgânico" para o
+   perfil.
+3. Aprove os briefs. Só depois deles saem os prompts de imagem, um arquivo por proporção.
+4. Ponha as fotos reais do produto em `projects/<AAAA-MM-DD>_<produto>-estatico/`. As imagens
+   geradas ficam em `_CLAUDE/`; a que mudou o produto é descartada.
+5. Depois de rodar, mande o export, ou os números do post, para a leitura.
 
 ### O primeiro Reels orgânico
 

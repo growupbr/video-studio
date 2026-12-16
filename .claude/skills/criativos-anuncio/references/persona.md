@@ -32,6 +32,8 @@ referências. Peça a ficha abaixo para um perfil por vez e cobre uma resposta e
    - os culpados que dá para apontar.
 10. **O nível de consciência.** Os cinco níveis de Eugene Schwartz, com o que essa pessoa já sabe
     em cada um. Veja a tabela abaixo.
+11. **O que faz ela parar o scroll.** A cena, a frase ou o objeto que a faz parar no feed, e o
+    que a faz passar direto.
 
 Depois da ficha, peça mais cinco de cada:
 

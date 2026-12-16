@@ -14,9 +14,12 @@ as skills não podem usar.
 Uma linha por produto, com a fonte dos fatos (planilha, página, arquivo). Preço, prazo, garantia e
 material saem só daqui.
 
-| Produto | Preço | Fonte dos fatos |
-| --- | --- | --- |
-| | | |
+Parcela, frete, prazo e garantia: preencha ou escreva `não tem`. Vazio é campo que o estático não
+pode usar.
+
+| Produto | Preço | Parcela | Frete | Prazo | Garantia | Fonte dos fatos |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
 
 Provas que um anúncio ou post pode mostrar: avaliação, número de clientes, resultado, selo. Prova
 sem fonte aqui não entra em nenhum vídeo.
@@ -43,6 +46,8 @@ Palavras, promessas e comparações proibidas, cada uma com o motivo.
 - Logo e onde ele fica no vídeo.
 - Música: permitida ou não, e o estilo.
 - O que nunca usar (fundo, efeito, estilo).
+- Onde o texto pode ficar na imagem (ex.: terço de cima, nunca sobre rosto ou produto).
+- Teto de formatos de teste por rodada do estático. Vazio: vale o da `criativo-estatico`.
 
 ## Orgânico
 
@@ -51,7 +56,10 @@ Para a `reels-organico`. Campo vazio vira pergunta ou hipótese, nunca invençã
 - Nome da série de demonstração-teste. Vazio: a skill pergunta uma vez e grava aqui.
 - A marca é uma pessoa? Sim ou não. Com sim, a skill recomenda o rosto real nos vídeos.
 - A tese da marca, em uma frase. Opcional.
-- Ritmo: 3 reels de demonstração por semana; o melhor da semana vira carrossel ou stories.
+- Ritmo: 3 reels de demonstração por semana; o melhor da semana vira carrossel (pela
+  `criativo-estatico`) ou stories.
+- Chamada de compra, preço e oferta empilhada no post e no carrossel orgânico: `não`. Troque para
+  `sim` só se a marca vende no orgânico.
 - Dias e janela de pico. Vazio: hipótese a testar.
 - Entrega da DM: manual ou o nome da automação que a marca já usa.
 

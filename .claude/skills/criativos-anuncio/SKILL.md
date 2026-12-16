@@ -1,12 +1,15 @@
 ---
 name: criativos-anuncio
-description: Planeja criativos de anúncio pago de qualquer marca pelo método de ângulo, headline e design, com dossiê do público, conceitos e variações. Use quando o destino for anúncio pago e o pedido for planejar, criar, refazer ou multiplicar vídeo de anúncio, criativo, banner ou estático, antes da copy-anuncios. Post orgânico para Reels fica com a reels-organico.
+description: Planeja vídeo de anúncio pago de qualquer marca pelo método de ângulo, headline e design, com dossiê do público, conceitos e variações. Use quando o destino for anúncio pago e o pedido for planejar, criar, refazer ou multiplicar vídeo de anúncio, antes da copy-anuncios. Não cobre estático nem orgânico: estático, de anúncio ou orgânico, fica com a criativo-estatico; Reels orgânico, com a reels-organico.
 ---
 
 # Criativos de anúncio
 
 O que decide se um anúncio ou vídeo funciona é o trabalho feito antes da ferramenta: saber para
 quem ele fala e por que essa pessoa compraria. Gerar a imagem ou editar o vídeo é a parte fácil.
+
+Esta skill cobre só vídeo de anúncio. Estático, de anúncio ou orgânico, fica com a
+`criativo-estatico`, que usa o mesmo dossiê e a mesma ficha de persona.
 
 Esta skill dá o método. A `copy-anuncios` escreve, e a `analise-trafego` decide o que fica no ar.
 Os fatos, a voz e os limites vêm do perfil da marca, `brands/<marca>/brand.md`. Sem perfil, o
@@ -79,9 +82,9 @@ passo.
 
 | Modo | Fixo | Varia | Quando |
 | --- | --- | --- | --- |
-| 1 | o formato | o ângulo | no primeiro teste, para achar o conceito que funciona |
-| 2 | o ângulo e o formato | a headline e o design | no conceito que venceu, para não cansar o público |
-| 3 | o ângulo e a headline | o formato | para escalar o vencedor em novos moldes |
+| A | o formato | o ângulo | no primeiro teste, para achar o conceito que funciona |
+| B | o ângulo e o formato | a headline e o design | no conceito que venceu, para não cansar o público |
+| C | o ângulo e a headline | o formato | para escalar o vencedor em novos moldes |
 
 Quem vence é a `analise-trafego` que diz, nunca o gosto: nenhum veredito antes de 1 vez o CPA de
 equilíbrio gasto por anúncio. Uma rodada de teste leva pelo menos três conceitos e dois formatos,

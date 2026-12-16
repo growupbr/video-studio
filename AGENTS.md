@@ -16,7 +16,20 @@ Chat e documentação em PT-BR; código, identificadores e nomes de arquivo em i
 Todo vídeo novo começa por uma pergunta: anúncio pago ou Reels orgânico? Ela só é feita quando
 o pedido não deixa claro. Quando a pessoa já diz "anúncio", "criativo pago" ou "campanha", o
 destino é anúncio; quando diz "orgânico", "post" ou "Reels do perfil", é orgânico. Nos dois
-casos o destino é registrado sem perguntar de novo.
+casos o destino é registrado sem perguntar de novo. O mesmo vale para o formato: "vídeo", "reels"
+ou "roteiro" é vídeo; "imagem", "arte", "banner", "estático", "post" ou "carrossel" é estático. O
+pedido que diz só "criativo" pergunta os dois.
+
+| Destino × formato | Skill |
+| --- | --- |
+| Anúncio, vídeo | `criativos-anuncio` |
+| Anúncio, estático | `criativo-estatico` |
+| Orgânico, Reels | `reels-organico` |
+| Orgânico, post ou carrossel | `criativo-estatico` |
+
+A tabela abaixo é o caminho do vídeo. O estático planeja, escreve o brief e o prompt de imagem na
+`criativo-estatico`; o texto que acompanha o anúncio estático sai da `copy-anuncios`, e o resultado
+é lido pela `analise-trafego` no anúncio e pela mediana do formato no orgânico.
 
 | Etapa | Anúncio pago | Reels orgânico |
 | --- | --- | --- |
@@ -36,12 +49,20 @@ casos o destino é registrado sem perguntar de novo.
 {
   "brand": "<marca>",
   "destination": "ad | organic",
-  "source": "recording | cloned-avatar | ai-avatar",
+  "format": "video | static",
+  "source": "recording | cloned-avatar | ai-avatar | product-photo | ai-image",
   "date": "AAAA-MM-DD",
   "call": "<chamada do anúncio ou palavra-chave do orgânico>",
   "series": "<nome da série, só em organic>"
 }
 ```
+
+Sem `format`, o projeto é vídeo. No estático, a chamada e a série ficam na linha da rodada, não no
+`project.json`.
+
+Cada imagem gerada se chama `c<conceito>-v<variação>-<slug do formato>-<proporção>_v<NN>.png`, por
+exemplo `c1-v2-this-or-that-4x5_v01.png`; o slide de carrossel ganha `-s<n>` antes da versão. O slug
+de cada formato está na `criativo-estatico`.
 
 ## O caminho de um vídeo
 
@@ -75,7 +96,7 @@ vídeo nem no anúncio.
 | `.claude/skills/` | as skills deste estúdio, e as do fluxo de edição quando a montagem as gravar aqui |
 | `brands/<marca>/` | o perfil da marca, o dossiê do público (`audience.md`), as rodadas (`rounds/`) e o histórico orgânico (`organic-posts.md`) |
 | `scripts/` | `check-environment.sh`: confere programas e skills antes do primeiro uso |
-| `projects/<AAAA-MM-DD_nome>/` | um vídeo: `project.json`, brutos, assets, renders e `_CLAUDE/`. Fora do git |
+| `projects/<AAAA-MM-DD_nome>/` | um vídeo ou um lote de estáticos: `project.json`, brutos ou fotos reais, assets, renders e `_CLAUDE/`. Fora do git |
 
 ## Regras
 

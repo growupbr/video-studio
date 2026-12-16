@@ -71,8 +71,11 @@ Amostra pequena engana. Nenhum veredito sobre anúncio com menos de 1× o CPA de
 | Mais campanhas de venda do que o orçamento comporta | consolidar: uma de escala e uma de teste |
 
 Teste de criativo: orçamento diário de 1× a 2× o CPA de equilíbrio, de 3 a 5 anúncios, um ângulo
-por anúncio segundo a rodada da `criativos-anuncio`. O vencedor sobe para a campanha de escala pelo
-ID da publicação, para levar a prova social junto.
+por anúncio segundo a rodada da `criativos-anuncio` ou a `-estatico.md` da `criativo-estatico`. O
+vencedor sobe para a campanha de escala pelo ID da publicação, para levar a prova social junto.
+
+Na rodada `-estatico.md`, cada peça lida ganha na própria linha a métrica, o valor, a data da coleta
+e o veredito (`pausar`, `manter` ou `escalar`). Métrica que o export não traz é `indisponível`.
 
 ## O relatório
 
