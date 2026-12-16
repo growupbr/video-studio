@@ -83,3 +83,8 @@ vídeo nem no anúncio.
   `_CLAUDE/` e sai em versão nova (`_v02`), nunca por cima.
 - Nenhum depoimento, número de clientes, avaliação ou resultado inventado, em nenhuma marca.
 - Avatar clonado só da pessoa que autorizou o próprio clone.
+- Este repositório é o kit comercial: `brands/` guarda só o `_template/`. Quem usa o kit para uma
+  marca própria clona para outro repositório, com este como remote `kit`. Skill e estrutura
+  melhoram aqui e descem com `git pull kit main`; marca, projetos e histórico de posts ficam no
+  clone e nunca sobem para cá, nem em commit, nem em push, nem como exemplo em skill, template ou
+  README.
