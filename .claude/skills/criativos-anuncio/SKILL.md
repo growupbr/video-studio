@@ -1,6 +1,6 @@
 ---
 name: criativos-anuncio
-description: Planeja criativos de anúncio e vídeos de qualquer marca pelo método de ângulo, headline e design, com dossiê do público, conceitos e variações. Use sempre que o pedido for planejar, criar, refazer ou multiplicar vídeo, anúncio, criativo, banner ou estático, antes da copy-anuncios.
+description: Planeja criativos de anúncio pago de qualquer marca pelo método de ângulo, headline e design, com dossiê do público, conceitos e variações. Use quando o destino for anúncio pago e o pedido for planejar, criar, refazer ou multiplicar vídeo de anúncio, criativo, banner ou estático, antes da copy-anuncios. Post orgânico para Reels fica com a reels-organico.
 ---
 
 # Criativos de anúncio
@@ -114,7 +114,8 @@ Nenhum formato autoriza depoimento, número de clientes, avaliação ou resultad
 
 - Cada rodada tem um `brands/<marca>/rounds/<AAAA-MM-DD>-<produto>.md`, com uma linha por peça: o
   conceito, o modo, o formato, a headline e a origem do ângulo.
-- O vídeo aprovado para produção vira um projeto em `projects/` e segue para o fluxo de edição.
+- O vídeo aprovado para produção vira um projeto em `projects/`, com o `project.json` em
+  `"destination": "ad"`, e segue para o fluxo de edição.
 
 ## Checagem final
 

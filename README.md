@@ -40,15 +40,49 @@ Claude pesquisa o público, escreve o roteiro, corta, anima, legenda e renderiza
 ## Primeiro uso
 
 1. Copie `brands/_template/` para `brands/<sua-marca>/` e preencha o `brand.md`: produto, preço,
-   voz, palavras proibidas e regras visuais. O Claude só escreve o que estiver nele.
-2. Abra o Claude Code na pasta (`claude`) e rode `/fluxo-de-edicao`. Ele entrevista você sobre o
-   seu estilo e monta as etapas da edição neste repositório. Quando perguntar como você entrega o
-   vídeo, responda "sem programa", com o Remotion como motor.
-3. Para cada vídeo, peça pelo caminho do `AGENTS.md`: planejamento, roteiro, edição e, depois que
-   ele rodar, a leitura do resultado.
+   voz, palavras proibidas, regras visuais e as provas com a fonte de cada uma. Se a marca vai
+   postar Reels orgânico, preencha também a seção Orgânico. O Claude só escreve o que estiver no
+   perfil.
+2. Abra o Claude Code na pasta (`claude`) e rode `/fluxo-de-edicao` uma vez. Ele entrevista você
+   sobre o seu estilo e monta as etapas da edição neste repositório. Quando perguntar como você
+   entrega o vídeo, responda "sem programa", com o Remotion como motor.
 
-O bruto de cada vídeo fica em `projects/<AAAA-MM-DD_nome>/`, fora do git. Nada do que você grava
-sai da sua máquina, a não ser o que você mandar para o Claude ou para um gerador de avatar.
+## Anúncio pago ou Reels orgânico
+
+Cada vídeo novo tem um destino, e o Claude pergunta qual é quando o pedido não diz. O destino
+decide quem planeja, quem escreve e como o resultado é lido:
+
+| Etapa | Anúncio pago | Reels orgânico |
+| --- | --- | --- |
+| Planejamento | `criativos-anuncio` | `reels-organico` |
+| Roteiro | `copy-anuncios` | `reels-organico` |
+| Edição | a skill da `/fluxo-de-edicao`, no Remotion | a mesma |
+| Resultado | `analise-trafego`, por ROAS, CPA e vendas | `reels-organico`, por visualizações, salvamentos, compartilhamentos e DMs |
+
+O destino fica gravado em `projects/<AAAA-MM-DD_nome>/project.json`. Um mesmo bruto pode virar um
+anúncio e um Reels: são dois projetos, cada um com a sua chamada.
+
+### O primeiro anúncio
+
+1. Peça: "planeja um anúncio pago de `<produto>` para `<marca>`".
+2. Escolha um dos conceitos e peça o roteiro.
+3. Grave, ou gere o avatar, e ponha o bruto em `projects/<AAAA-MM-DD_nome>/`.
+4. Peça a edição. O vídeo sai renderizado em `_CLAUDE/`.
+5. Depois que o anúncio rodar, mande o export do Gerenciador de Anúncios para a leitura.
+
+### O primeiro Reels orgânico
+
+1. Peça: "monta a pauta de Reels orgânico da semana para `<marca>`". Na primeira vez o Claude
+   pergunta o nome da série e grava no perfil.
+2. Escolha um assunto da pauta e peça o roteiro: gancho, os cinco blocos, capa, legenda e a
+   mensagem da DM.
+3. Grave, ou gere o avatar, e ponha o bruto em `projects/<AAAA-MM-DD_nome>/`.
+4. Peça a edição. O vídeo sai renderizado em `_CLAUDE/`.
+5. Depois de publicar, passe os números do post. Eles entram no histórico
+   (`brands/<marca>/organic-posts.md`), e a leitura diz o que repetir e o que trocar.
+
+O bruto de cada vídeo fica em `projects/`, fora do git. Nada do que você grava sai da sua máquina,
+a não ser o que você mandar para o Claude ou para um gerador de avatar.
 
 ## Avatares
 

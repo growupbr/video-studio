@@ -11,7 +11,42 @@ Chat e documentação em PT-BR; código, identificadores e nomes de arquivo em i
 | Avatar clonado da pessoa | o roteiro vira fala gerada; quase nada a cortar, a voz já sai limpa |
 | Avatar criado por IA | como o clonado, mais a ficha do personagem (rosto, voz, figurino) fixa entre vídeos |
 
+## Porta de entrada
+
+Todo vídeo novo começa por uma pergunta: anúncio pago ou Reels orgânico? Ela só é feita quando
+o pedido não deixa claro. Quando a pessoa já diz "anúncio", "criativo pago" ou "campanha", o
+destino é anúncio; quando diz "orgânico", "post" ou "Reels do perfil", é orgânico. Nos dois
+casos o destino é registrado sem perguntar de novo.
+
+| Etapa | Anúncio pago | Reels orgânico |
+| --- | --- | --- |
+| Planejamento | `criativos-anuncio` | `reels-organico` (pauta da semana) |
+| Copy e roteiro | `copy-anuncios` | `reels-organico` |
+| Edição | skill mestra da `/fluxo-de-edicao`, Remotion | a mesma |
+| Resultado | `analise-trafego` (ROAS, CPA, vendas) | `reels-organico` (métricas orgânicas) |
+
+- O destino de cada vídeo fica em `projects/<AAAA-MM-DD_nome>/project.json`, a fonte da verdade
+  do vídeo. Ele é gravado quando a peça aprovada vira projeto. Antes disso, o nome do arquivo da
+  rodada já diz o destino.
+- Um vídeo orgânico nunca é lido por ROAS ou CPA, e a `analise-trafego` não se aplica a ele.
+- Um mesmo bruto pode virar dois vídeos: cada um é um projeto separado, com o seu `project.json`.
+  A chamada de anúncio nunca se mistura com a palavra-chave do orgânico.
+
+```json
+{
+  "brand": "<marca>",
+  "destination": "ad | organic",
+  "source": "recording | cloned-avatar | ai-avatar",
+  "date": "AAAA-MM-DD",
+  "call": "<chamada do anúncio ou palavra-chave do orgânico>",
+  "series": "<nome da série, só em organic>"
+}
+```
+
 ## O caminho de um vídeo
+
+O caminho abaixo é o do anúncio pago. O do Reels orgânico troca as etapas 1, 2 e 4 pela
+`reels-organico`, como mostra a tabela da porta de entrada.
 
 1. **Planejamento:** `criativos-anuncio` monta o dossiê do público, os ângulos e as variações,
    com pesquisa na internet (a busca do Claude Code, mais `web-research` e `deep-research` quando
@@ -38,9 +73,9 @@ vídeo nem no anúncio.
 | Pasta | O que é |
 | --- | --- |
 | `.claude/skills/` | as skills deste estúdio, e as do fluxo de edição quando a montagem as gravar aqui |
-| `brands/<marca>/` | o perfil da marca, o dossiê do público (`audience.md`) e as rodadas (`rounds/`) |
+| `brands/<marca>/` | o perfil da marca, o dossiê do público (`audience.md`), as rodadas (`rounds/`) e o histórico orgânico (`organic-posts.md`) |
 | `scripts/` | `check-environment.sh`: confere programas e skills antes do primeiro uso |
-| `projects/<AAAA-MM-DD_nome>/` | um vídeo: brutos, assets, renders e `_CLAUDE/`. Fora do git |
+| `projects/<AAAA-MM-DD_nome>/` | um vídeo: `project.json`, brutos, assets, renders e `_CLAUDE/`. Fora do git |
 
 ## Regras
 

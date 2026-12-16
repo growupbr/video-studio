@@ -1,6 +1,6 @@
 ---
 name: copy-anuncios
-description: Escreve a copy de anúncio e o roteiro de vídeo de qualquer marca (Meta, Google, TikTok, YouTube, reels), na voz e nos fatos do perfil da marca. Use quando o pedido for roteiro, gancho, título, texto principal, descrição, RSA, legenda ou prompt com texto na imagem.
+description: Escreve a copy de anúncio pago e o roteiro de vídeo de anúncio de qualquer marca (Meta, Google, TikTok, YouTube, reels patrocinado), na voz e nos fatos do perfil da marca. Use quando o destino for anúncio pago e o pedido for roteiro, gancho, título, texto principal, descrição, RSA, legenda ou prompt com texto na imagem. Roteiro de Reels orgânico fica com a reels-organico.
 ---
 
 # Copy de anúncio e roteiro
