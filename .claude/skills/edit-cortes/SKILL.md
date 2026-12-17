@@ -33,6 +33,18 @@ Se a `edit-preparar` não estiver `concluido`, pare e sugira terminá-la.
   pausa com o olhar desviado entra no corte.
 - **Cauda do CTA.** Se depois da última palavra quem fala fica olhando para a câmera, o último trecho estica
   cerca de 1,5 s para segurar o cartão da chamada.
+- **Emendas.** Antes da prévia, o `seam_check.py` escuta cada emenda e aponta quatro problemas:
+  - clique: borda acima de −40 dBFS, com `quiet_at`, a borda limpa mais próxima (até 3 frames, sem
+    entrar em palavra);
+  - salto de nível: mais de 6 dB entre a voz de 1 s de cada lado, o sinal de takes gravados em
+    distâncias diferentes;
+  - respiração colada: pelo menos 150 ms a até 300 ms da borda, acima do piso de ruído + 6 dB e abaixo
+    de −35 dBFS, fora de palavra;
+  - palavra cortada: a última palavra de um trecho ou a primeira do seguinte que o Whisper não ouve ao
+    retranscrever 1 s de cada lado da emenda (aceita grafia parecida).
+
+  O que se corrige movendo a borda vira um `cuts_vNN` novo, e a checagem roda de novo até ficar limpa.
+  O que não se resolve assim vira marcador de dúvida no resumo.
 - **Duração.** O alvo é o do perfil. Passou do alvo, a prévia mostra o que mais pode sair.
 - **Ritmo.** Depois do corte, o `pace_report.py` mede as palavras por segundo na tela, aponta as
   janelas de 5 s abaixo de 80% do alvo e as pausas acima do ar do perfil, e sugere a velocidade do
@@ -48,6 +60,7 @@ Se a `edit-preparar` não estiver `concluido`, pare e sugira terminá-la.
 | --- | --- | --- |
 | `scripts/cut_plan.py <_CLAUDE> --segments 0,6,7 --video media/<intermediário> --fps 24 --out cuts_vNN.json` | da lista de segmentos escolhidos gera `cuts_vNN.json` com bordas ajustadas pela energia, pausas internas apertadas e duração total | palavra esticada pelo alinhador (limitar a 1,2 s); arredondar para frame uma vez só; não sobrescrever |
 | `scripts/pace_report.py <_CLAUDE> --cuts cuts_vNN.json --target-wps <alvo> --max-air <ar máximo> --speed-range <mín> <máx>` | palavras/s na tela, janelas lentas, pausas longas e a velocidade sugerida, com os valores do perfil | a pausa conta só o que passa do ar mais a folga das bordas; a sugestão é arredondada a 0,05 e presa na faixa |
+| `scripts/seam_check.py <_CLAUDE> --cuts cuts_vNN.json --out analysis/seams_vNN.json` | aponta clique, salto de nível, respiração colada e palavra cortada em cada emenda, com o piso de ruído medido | só aponta, nunca corrige; roda no Python do `.venv` (WhisperX `large-v3`, o `small` erra demais para comparar palavras); não sobrescrever |
 | `remotion/` (composição `Edit`) | lê `cuts_vNN.json` e emenda os trechos do intermediário | `Video` de `@remotion/media` com `trimBefore` por trecho, em frames do fps do bruto; áudio sem clique na emenda; props `cutsFile`, `motionFile`, `cameraFile`, `soundFile`, `brollFile` (os que ainda não existem vão `null`) e `speed` e `--public-dir` na `_CLAUDE` |
 
 Um script que faltar nasce no primeiro vídeo que precisar dele, testado e guardado em `scripts/`.
@@ -59,13 +72,22 @@ Um script que faltar nasce no primeiro vídeo que precisar dele, testado e guard
 3. Rode o `cut_plan.py`, que gera `cuts_vNN.json`.
 4. Rode o `pace_report.py`. Trecho lento ou pausa longa que sobrou volta para o corte; a velocidade
    sugerida vai para `cortes.velocidade` no estado.
-5. Renderize a prévia leve em 540×960 em `_CLAUDE/renders/cortes_vNN.mp4`, de dentro de `remotion/`:
+5. Rode o `seam_check.py`. Para cada achado:
+   - clique com `quiet_at`: mova a borda para lá;
+   - respiração: mova a borda para fora do trecho apontado;
+   - palavra cortada: mova a borda até incluir a palavra inteira, ou troque o trecho;
+   - salto de nível: troque o take, se houver outro; se não, vira dúvida.
+
+   Grave o resultado num `cuts_vNN` novo, com `start_frame`/`end_frame` recalculados (borda × fps,
+   arredondada) e a duração somada de novo. Rode outra vez até não sobrar nada corrigível; o que sobrar
+   entra no resumo como marcador.
+6. Renderize a prévia leve em 540×960 em `_CLAUDE/renders/cortes_vNN.mp4`, de dentro de `remotion/`:
    `npx remotion render Edit <saida> --scale=0.5 --public-dir=<_CLAUDE> --props='{"cutsFile":"cuts_vNN.json","motionFile":null,"cameraFile":null,"soundFile":null,"brollFile":null,"cuts":null,"motion":null,"camera":null,"sound":null,"broll":null,"speed":<velocidade>}'`.
-6. **Primeira vez de todas:** antes do vídeo inteiro, renderize 5 s com duas emendas para a pessoa
+7. **Primeira vez de todas:** antes do vídeo inteiro, renderize 5 s com duas emendas para a pessoa
    conferir som e imagem na emenda. Só depois siga.
 
 ## Resumo no chat
-Curto: duração (no corte e na velocidade sugerida), palavras/s, o que saiu e por quê (uma linha por grupo), os marcadores de dúvida e o caminho da
+Curto: duração (no corte e na velocidade sugerida), palavras/s, o que saiu e por quê (uma linha por grupo), as emendas que a checagem não limpou, os marcadores de dúvida e o caminho da
 prévia. Marque `aguardando_aprovacao`.
 
 ## Revisão
