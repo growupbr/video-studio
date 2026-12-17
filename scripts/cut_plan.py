@@ -1,50 +1,19 @@
 import argparse
 import json
 import math
+import string
 import sys
-import wave
-from array import array
 from pathlib import Path
 
+from audio_energy import VOICE_FLOOR_DB, Energy, breath_spans, noise_floor
+
 MAX_WORD_SECONDS = 1.2
-ENERGY_WINDOW_SECONDS = 0.01
 SEARCH_BEFORE_SECONDS = 0.05
 SEARCH_AFTER_SECONDS = 0.03
 WORD_GUARD_SECONDS = 0.01
-VOICE_FLOOR_DB = -40.0
-INT16_FULL_SCALE = 32768
-
-
-class Energy:
-    def __init__(self, wav_path: Path) -> None:
-        with wave.open(str(wav_path), "rb") as reader:
-            if reader.getnchannels() != 1 or reader.getsampwidth() != 2:
-                sys.exit(f"esperado WAV mono de 16 bits: {wav_path}")
-            self.sample_rate = reader.getframerate()
-            samples = array("h", reader.readframes(reader.getnframes()))
-        self.window = int(self.sample_rate * ENERGY_WINDOW_SECONDS)
-        self.rms = [
-            math.sqrt(sum(value * value for value in samples[index : index + self.window]) / self.window)
-            for index in range(0, len(samples) - self.window, self.window)
-        ]
-
-    def voice_end(self, word_start: float, word_end: float) -> float:
-        floor = INT16_FULL_SCALE * 10 ** (VOICE_FLOOR_DB / 20)
-        first = max(0, int(word_start / ENERGY_WINDOW_SECONDS))
-        last = min(len(self.rms) - 1, int(word_end / ENERGY_WINDOW_SECONDS))
-        for index in range(last, first - 1, -1):
-            if self.rms[index] >= floor:
-                return min(word_end, (index + 1) * ENERGY_WINDOW_SECONDS)
-        return word_end
-
-    def quietest(self, low: float, high: float, preferred: float) -> float:
-        first = max(0, int(low / ENERGY_WINDOW_SECONDS))
-        last = min(len(self.rms) - 1, int(high / ENERGY_WINDOW_SECONDS))
-        if last < first:
-            return preferred
-        candidates = range(first, last + 1)
-        best = min(candidates, key=lambda index: (self.rms[index], abs(index * ENERGY_WINDOW_SECONDS - preferred)))
-        return best * ENERGY_WINDOW_SECONDS + ENERGY_WINDOW_SECONDS / 2
+SIBILANT_FLOOR_DB = -50.0
+SIBILANT_ENDINGS = ("s", "z", "x", "ch")
+MIN_CLIP_FRAMES = 6
 
 
 def to_frame(seconds: float, fps: float) -> int:
@@ -61,6 +30,23 @@ def timed_words(segment: dict) -> list[dict]:
     return words
 
 
+def voice_floor_for(word: str) -> float:
+    bare = word.lower().strip(string.punctuation)
+    return SIBILANT_FLOOR_DB if bare.endswith(SIBILANT_ENDINGS) else VOICE_FLOOR_DB
+
+
+def clip_words(transcript: dict, clip: dict, energy: Energy) -> list[dict]:
+    words = [
+        word
+        for word in timed_words(transcript["segments"][clip["segment"]])
+        if word["start"] < clip["source_end"] and word["end"] > clip["source_start"]
+    ]
+    if words:
+        last = words[-1]
+        words[-1] = {**last, "end": energy.voice_end(last["start"], last["end"], voice_floor_for(last["word"]))}
+    return words
+
+
 def split_on_pauses(words: list[dict], max_pause: float) -> list[list[dict]]:
     groups = [[words[0]]]
     for previous, current in zip(words, words[1:]):
@@ -72,7 +58,7 @@ def split_on_pauses(words: list[dict], max_pause: float) -> list[list[dict]]:
 
 def clip_bounds(group: list[dict], floor: float, ceiling: float, energy: Energy, lead: float, tail: float) -> tuple[float, float]:
     word_start = group[0]["start"]
-    word_end = energy.voice_end(group[-1]["start"], group[-1]["end"])
+    word_end = energy.voice_end(group[-1]["start"], group[-1]["end"], voice_floor_for(group[-1]["word"]))
     start_target = word_start - lead
     start = energy.quietest(
         max(floor, start_target - SEARCH_BEFORE_SECONDS),
@@ -124,6 +110,43 @@ def build_clips(transcript: dict, segment_ids: list[int], energy: Energy, settin
     return clips
 
 
+def clip_frames(clip: dict) -> int:
+    return clip["end_frame"] - clip["start_frame"]
+
+
+def join_clips(first: dict, second: dict, fps: float) -> dict:
+    return {
+        **first,
+        "end_frame": second["end_frame"],
+        "source_end": round(second["end_frame"] / fps, 4),
+        "text": f"{first['text']} {second['text']}",
+    }
+
+
+def merge_short_clips(clips: list[dict], fps: float) -> list[dict]:
+    merged: list[dict] = []
+    pending = list(clips)
+    while pending:
+        current = pending.pop(0)
+        if clip_frames(current) >= MIN_CLIP_FRAMES:
+            merged.append(current)
+        elif merged and merged[-1]["segment"] == current["segment"]:
+            merged[-1] = join_clips(merged[-1], current, fps)
+        elif pending and pending[0]["segment"] == current["segment"]:
+            pending[0] = join_clips(current, pending[0], fps)
+        else:
+            merged.append(current)
+    return [{**clip, "id": f"s{position + 1:03d}"} for position, clip in enumerate(merged)]
+
+
+def clip_breaths(energy: Energy, clip: dict, words: list[dict], floor_db: float, fps: float) -> list[list[int]]:
+    origin = to_frame(clip["source_start"], fps)
+    return [
+        [to_frame(start, fps) - origin, to_frame(end, fps) - origin]
+        for start, end in breath_spans(energy, clip["source_start"], clip["source_end"], words, floor_db)
+    ]
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Gera cuts_vNN.json a partir dos segmentos escolhidos.")
     parser.add_argument("claude_dir", type=Path)
@@ -148,7 +171,10 @@ def main() -> None:
     transcript = json.loads((claude_dir / settings.transcript).read_text(encoding="utf-8"))
     energy = Energy(claude_dir / settings.audio)
     segment_ids = [int(value) for value in settings.segments.split(",")]
-    clips = build_clips(transcript, segment_ids, energy, settings)
+    clips = merge_short_clips(build_clips(transcript, segment_ids, energy, settings), settings.fps)
+    floor_db = noise_floor(energy)
+    for clip in clips:
+        clip["breaths"] = clip_breaths(energy, clip, clip_words(transcript, clip, energy), floor_db, settings.fps)
     total_frames = sum(clip["end_frame"] - clip["start_frame"] for clip in clips)
     plan = {
         "video": settings.video,

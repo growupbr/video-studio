@@ -7,34 +7,19 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from cut_plan import ENERGY_WINDOW_SECONDS, INT16_FULL_SCALE, Energy, timed_words
+from audio_energy import VOICE_FLOOR_DB, Energy, breath_spans, inside_word, noise_floor, to_decibels, window_index
+from cut_plan import clip_words
 from vocabulary import read_brand_vocabulary
 
 CLICK_FLOOR_DB = -40.0
 JUMP_WINDOW_SECONDS = 1.0
 JUMP_LIMIT_DB = 6.0
 BREATH_REACH_SECONDS = 0.3
-BREATH_LOW_DB = -50.0
-BREATH_HIGH_DB = -35.0
-BREATH_MIN_WINDOWS = 15
-BREATH_ABOVE_FLOOR_DB = 6.0
-NOISE_FLOOR_PERCENTILE = 0.2
-VOICE_FLOOR_DB = -40.0
 SPELLING_SIMILARITY = 0.6
 MAX_EDGE_SHIFT_FRAMES = 3
 HEARING_SIDE_SECONDS = 1.0
 SAMPLE_RATE = 16000
 BATCH_SIZE = 8
-
-
-def to_decibels(rms: float) -> float:
-    if rms <= 0:
-        return -math.inf
-    return 20 * math.log10(rms / INT16_FULL_SCALE)
-
-
-def window_index(seconds: float) -> int:
-    return round(seconds / ENERGY_WINDOW_SECONDS)
 
 
 def edge_level(energy: Energy, seconds: float, side: str) -> float:
@@ -77,39 +62,6 @@ def level_jump(energy: Energy, end_seconds: float, start_seconds: float) -> floa
     return round(difference, 1) if difference > JUMP_LIMIT_DB else None
 
 
-def inside_word(window_start: float, window_end: float, words: list[dict]) -> bool:
-    return any(word["start"] < window_end and word["end"] > window_start for word in words)
-
-
-def noise_floor(energy: Energy) -> float:
-    audible = sorted(value for value in energy.rms if value > 0)
-    if not audible:
-        return -math.inf
-    return to_decibels(audible[int(len(audible) * NOISE_FLOOR_PERCENTILE)])
-
-
-def breath_spans(energy: Energy, low: float, high: float, words: list[dict], floor_db: float) -> list[tuple[float, float]]:
-    quietest_breath = max(BREATH_LOW_DB, floor_db + BREATH_ABOVE_FLOOR_DB)
-    spans = []
-    run_start = None
-    last = min(window_index(high), len(energy.rms))
-    for index in range(max(0, window_index(low)), last + 1):
-        window_start = index * ENERGY_WINDOW_SECONDS
-        window_end = window_start + ENERGY_WINDOW_SECONDS
-        breathing = (
-            index < last
-            and quietest_breath <= to_decibels(energy.rms[index]) <= BREATH_HIGH_DB
-            and not inside_word(window_start, window_end, words)
-        )
-        if breathing and run_start is None:
-            run_start = index
-        if not breathing and run_start is not None:
-            if index - run_start >= BREATH_MIN_WINDOWS:
-                spans.append((round(run_start * ENERGY_WINDOW_SECONDS, 2), round(index * ENERGY_WINDOW_SECONDS, 2)))
-            run_start = None
-    return spans
-
-
 def normalize_word(word: str) -> str:
     decomposed = unicodedata.normalize("NFD", word.lower())
     plain = "".join(character for character in decomposed if unicodedata.category(character) != "Mn")
@@ -128,17 +80,6 @@ def missing_boundary_words(last_word: str, first_word: str, heard: str, terms: l
     heard_words = [normalize_word(token) for token in heard.split()]
     vocabulary = {normalize_word(term) for term in terms}
     return [word for word in (last_word, first_word) if normalize_word(word) not in vocabulary and not is_heard(word, heard_words)]
-
-
-def clip_words(transcript: dict, clip: dict, energy: Energy) -> list[dict]:
-    words = [
-        word
-        for word in timed_words(transcript["segments"][clip["segment"]])
-        if word["start"] < clip["source_end"] and word["end"] > clip["source_start"]
-    ]
-    if words:
-        words[-1] = {**words[-1], "end": energy.voice_end(words[-1]["start"], words[-1]["end"])}
-    return words
 
 
 def edge_findings(energy: Energy, clip: dict, words: list[dict], floor_db: float, fps: float) -> list[dict]:

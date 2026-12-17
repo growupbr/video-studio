@@ -1,15 +1,14 @@
-import { Video } from "@remotion/media";
 import {
   AbsoluteFill,
   CalculateMetadataFunction,
   Sequence,
   Series,
-  staticFile,
 } from "remotion";
 import { videoGrade } from "./brand-identity";
 import { BrollPlan, loadBrollPlan } from "./broll-plan";
 import { CameraLayer } from "./CameraLayer";
 import { CameraPlan, loadCameraPlan } from "./camera-plan";
+import { ClipVideo } from "./ClipVideo";
 import { CutPlan, loadCutPlan } from "./cut-plan";
 import { loadMotionPlan, MotionPlan } from "./motion-plan";
 import { MotionLayer } from "./MotionLayer";
@@ -126,13 +125,7 @@ export const Edit: React.FC<EditProps> = ({
                     name={clip.id}
                     durationInFrames={clip.end_frame - clip.start_frame}
                   >
-                    <Video
-                      src={staticFile(cuts.video)}
-                      trimBefore={clip.start_frame}
-                      objectFit="cover"
-                      volume={volume}
-                      preservePitch
-                    />
+                    <ClipVideo video={cuts.video} clip={clip} volume={volume} />
                   </Series.Sequence>
                 ))}
               </Series>

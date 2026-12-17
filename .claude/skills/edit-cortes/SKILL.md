@@ -29,8 +29,15 @@ Se a `edit-preparar` não estiver `concluido`, pare e sugira terminá-la.
   vale mais próximo, com a folga do perfil antes e depois, e arredondada para frame numa função só. Um
   corte no meio de um som gera estalo.
 - **Fim da última palavra.** O alinhador estica a última palavra da frase por cima do silêncio que vem
-  depois. O `cut_plan.py` recua esse fim até a última janela com voz (acima de −40 dBFS); sem isso, a
-  pausa com o olhar desviado entra no corte.
+  depois. O `cut_plan.py` recua esse fim até a última janela com voz (acima de −40 dBFS; −50 dBFS quando a
+  palavra termina em s, z, x ou ch, porque o chiado final é fraco e sumiria); sem isso, a pausa com o
+  olhar desviado entra no corte.
+- **Clipe mínimo.** Um trecho com menos de 6 quadros soa como soluço. O `cut_plan.py` funde esse trecho ao
+  vizinho do mesmo segmento, o anterior primeiro, e renumera os ids.
+- **Fade e respiração.** Cada trecho ganha 1 quadro de fade na entrada e na saída, que cobre o clique que
+  não tem borda limpa por perto. A respiração que fica dentro de um trecho sai no `breaths` do
+  `cuts_vNN.json`, em quadros relativos ao início do trecho, e a composição a rebaixa em 24 dB: some
+  sem deixar buraco no ritmo.
 - **Cauda do CTA.** Se depois da última palavra quem fala fica olhando para a câmera, o último trecho estica
   cerca de 1,5 s para segurar o cartão da chamada.
 - **Emendas.** Antes da prévia, o `seam_check.py` escuta cada emenda e aponta quatro problemas:
@@ -61,7 +68,7 @@ Se a `edit-preparar` não estiver `concluido`, pare e sugira terminá-la.
 | `scripts/cut_plan.py <_CLAUDE> --segments 0,6,7 --video media/<intermediário> --fps 24 --out cuts_vNN.json` | da lista de segmentos escolhidos gera `cuts_vNN.json` com bordas ajustadas pela energia, pausas internas apertadas e duração total | palavra esticada pelo alinhador (limitar a 1,2 s); arredondar para frame uma vez só; não sobrescrever |
 | `scripts/pace_report.py <_CLAUDE> --cuts cuts_vNN.json --target-wps <alvo> --max-air <ar máximo> --speed-range <mín> <máx>` | palavras/s na tela, janelas lentas, pausas longas e a velocidade sugerida, com os valores do perfil | a pausa conta só o que passa do ar mais a folga das bordas; a sugestão é arredondada a 0,05 e presa na faixa |
 | `scripts/seam_check.py <_CLAUDE> --cuts cuts_vNN.json --out analysis/seams_vNN.json --brand brands/<marca>/brand.md` | aponta clique, salto de nível, respiração colada e palavra cortada em cada emenda, com o piso de ruído medido | só aponta, nunca corrige; roda no Python do `.venv` (WhisperX `large-v3`, o `small` erra demais para comparar palavras); o termo do `## Vocabulário` da marca (`--brand`) fica fora da comparação de palavras, porque 1 s sem contexto não basta para o Whisper ouvi-lo, e o prompt num trecho tão curto faz o Whisper repetir a lista; não sobrescrever |
-| `remotion/` (composição `Edit`) | lê `cuts_vNN.json` e emenda os trechos do intermediário | `Video` de `@remotion/media` com `trimBefore` por trecho, em frames do fps do bruto; áudio sem clique na emenda; props `cutsFile`, `motionFile`, `cameraFile`, `soundFile`, `brollFile` (os que ainda não existem vão `null`) e `speed` e `--public-dir` na `_CLAUDE` |
+| `remotion/` (composição `Edit`) | lê `cuts_vNN.json` e emenda os trechos do intermediário | `Video` de `@remotion/media` com `trimBefore` por trecho, em frames do fps do bruto; o volume de cada trecho vem de `clipGain` (fade de 1 quadro nas bordas, −24 dB nas respirações), lido com `useCurrentFrame`; props `cutsFile`, `motionFile`, `cameraFile`, `soundFile`, `brollFile` (os que ainda não existem vão `null`) e `speed` e `--public-dir` na `_CLAUDE` |
 
 Um script que faltar nasce no primeiro vídeo que precisar dele, testado e guardado em `scripts/`.
 
@@ -73,7 +80,7 @@ Um script que faltar nasce no primeiro vídeo que precisar dele, testado e guard
 4. Rode o `pace_report.py`. Trecho lento ou pausa longa que sobrou volta para o corte; a velocidade
    sugerida vai para `cortes.velocidade` no estado.
 5. Rode o `seam_check.py`. Para cada achado:
-   - clique com `quiet_at`: mova a borda para lá;
+   - clique com `quiet_at`: mova a borda para lá; sem `quiet_at`, o fade de 1 quadro já cobre;
    - respiração: mova a borda para fora do trecho apontado;
    - palavra cortada: mova a borda até incluir a palavra inteira, ou troque o trecho;
    - salto de nível: troque o take, se houver outro; se não, vira dúvida.
