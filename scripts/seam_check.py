@@ -8,6 +8,7 @@ import unicodedata
 from pathlib import Path
 
 from cut_plan import ENERGY_WINDOW_SECONDS, INT16_FULL_SCALE, Energy, timed_words
+from vocabulary import read_brand_vocabulary
 
 CLICK_FLOOR_DB = -40.0
 JUMP_WINDOW_SECONDS = 1.0
@@ -123,9 +124,10 @@ def is_heard(word: str, heard_words: list[str]) -> bool:
     )
 
 
-def missing_boundary_words(last_word: str, first_word: str, heard: str) -> list[str]:
+def missing_boundary_words(last_word: str, first_word: str, heard: str, terms: list[str]) -> list[str]:
     heard_words = [normalize_word(token) for token in heard.split()]
-    return [word for word in (last_word, first_word) if not is_heard(word, heard_words)]
+    vocabulary = {normalize_word(term) for term in terms}
+    return [word for word in (last_word, first_word) if normalize_word(word) not in vocabulary and not is_heard(word, heard_words)]
 
 
 def clip_words(transcript: dict, clip: dict, energy: Energy) -> list[dict]:
@@ -170,7 +172,7 @@ class Hearing:
         return " ".join(segment["text"] for segment in result["segments"])
 
 
-def seam_findings(energy: Energy, hearing: Hearing, previous: dict, current: dict, previous_words: list[dict], current_words: list[dict]) -> list[dict]:
+def seam_findings(energy: Energy, hearing: Hearing, previous: dict, current: dict, previous_words: list[dict], current_words: list[dict], terms: list[str]) -> list[dict]:
     seam = f"{previous['id']}|{current['id']}"
     findings = []
     jump = level_jump(energy, previous["source_end"], current["source_start"])
@@ -178,7 +180,7 @@ def seam_findings(energy: Energy, hearing: Hearing, previous: dict, current: dic
         findings.append({"seam": seam, "kind": "jump", "difference_db": jump})
     if previous_words and current_words:
         heard = hearing.around(previous["source_end"], current["source_start"])
-        missing = missing_boundary_words(previous_words[-1]["word"], current_words[0]["word"], heard)
+        missing = missing_boundary_words(previous_words[-1]["word"], current_words[0]["word"], heard, terms)
         if missing:
             findings.append({"seam": seam, "kind": "word", "missing": missing, "heard": heard.strip()})
     return findings
@@ -193,6 +195,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--audio", default="audio_16k_v01.wav")
     parser.add_argument("--model", default="large-v3")
     parser.add_argument("--language", default="pt")
+    parser.add_argument("--brand", type=Path, help="brand.md com a seção ## Vocabulário")
     return parser
 
 
@@ -206,6 +209,7 @@ def main() -> None:
     transcript = json.loads((claude_dir / settings.transcript).read_text(encoding="utf-8"))
     energy = Energy(claude_dir / settings.audio)
     hearing = Hearing(claude_dir / settings.audio, settings.model, settings.language)
+    terms = read_brand_vocabulary(settings.brand)
     clips = cuts["clips"]
     words = [clip_words(transcript, clip, energy) for clip in clips]
     floor_db = noise_floor(energy)
@@ -213,7 +217,7 @@ def main() -> None:
     for position, clip in enumerate(clips):
         findings.extend(edge_findings(energy, clip, words[position], floor_db, cuts["fps"]))
         if position > 0:
-            findings.extend(seam_findings(energy, hearing, clips[position - 1], clip, words[position - 1], words[position]))
+            findings.extend(seam_findings(energy, hearing, clips[position - 1], clip, words[position - 1], words[position], terms))
     report = {"cuts": settings.cuts, "seams": max(0, len(clips) - 1), "noise_floor_db": round(floor_db, 1), "findings": findings}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

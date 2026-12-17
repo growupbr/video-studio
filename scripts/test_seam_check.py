@@ -116,16 +116,22 @@ class BoundaryWordTest(unittest.TestCase):
         self.assertEqual(normalize_word("Você?"), "voce")
 
     def test_close_spelling_counts_as_heard(self) -> None:
-        self.assertEqual(missing_boundary_words("preço,", "cliente,", "despreço e deixar clines"), [])
+        self.assertEqual(missing_boundary_words("preço,", "cliente,", "despreço e deixar clines", []), [])
 
     def test_other_word_is_not_heard(self) -> None:
-        self.assertEqual(missing_boundary_words("IA", "faz", "e aí faz"), ["IA"])
+        self.assertEqual(missing_boundary_words("IA", "faz", "e aí faz", []), ["IA"])
 
     def test_both_words_heard(self) -> None:
-        self.assertEqual(missing_boundary_words("empresa,", "Quem", "a empresa. quem decide"), [])
+        self.assertEqual(missing_boundary_words("empresa,", "Quem", "a empresa. quem decide", []), [])
 
     def test_reports_the_word_not_heard(self) -> None:
-        self.assertEqual(missing_boundary_words("vai?", "Seu", "para onde a empresa seu"), ["vai?"])
+        self.assertEqual(missing_boundary_words("vai?", "Seu", "para onde a empresa seu", []), ["vai?"])
+
+    def test_vocabulary_term_is_left_to_the_ear(self) -> None:
+        self.assertEqual(missing_boundary_words("IA.", "Comenta", "comenta aqui", ["IA"]), [])
+
+    def test_vocabulary_does_not_hide_other_words(self) -> None:
+        self.assertEqual(missing_boundary_words("IA", "Decidir", "e aí", ["IA"]), ["Decidir"])
 
 
 if __name__ == "__main__":

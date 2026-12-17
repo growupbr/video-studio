@@ -44,7 +44,7 @@ Transforma o bruto num projeto pronto para cortar. Não corta nada: só mede, tr
 ## Scripts
 | Script | Faz | Armadilhas |
 | --- | --- | --- |
-| `.venv/bin/python scripts/transcribe.py <wav> <saida.json>` | WhisperX large-v3 em CPU, int8, alinhado em PT | recusa sobrescrever a saída; em CPU leva minutos por minuto de bruto, conforme a máquina; a conexão com o Hugging Face pode cair e o retry resolve |
+| `.venv/bin/python scripts/transcribe.py <wav> <saida.json> --brand brands/<marca>/brand.md` | WhisperX large-v3 em CPU, int8, alinhado em PT, com a seção `## Vocabulário` da marca como dica (`initial_prompt` e `hotwords`) | recusa sobrescrever a saída; em CPU leva minutos por minuto de bruto, conforme a máquina; a conexão com o Hugging Face pode cair e o retry resolve |
 | `scripts/video_state.py <pasta do projeto> [--set bloco json] [--etapa nome=status]` | lê e muda `_CLAUDE/projeto.json` (seção 2 das regras comuns) | gravar por arquivo temporário e troca, para não corromper o estado |
 | intermediário e áudio | `ffmpeg` direto, sem script | não tocar no bruto; `-map` explícito na faixa da voz; tone mapping no HLG |
 

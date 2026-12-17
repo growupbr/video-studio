@@ -34,6 +34,13 @@ sem fonte aqui não entra em nenhum vídeo.
 - Três frases que soam como a marca.
 - Três frases que nunca soariam como ela.
 
+## Vocabulário
+
+Nomes, siglas e termos que o Whisper erra, um por linha, como devem sair escritos. A transcrição
+e a checagem de emendas recebem a lista como dica.
+
+- 
+
 ## Nunca
 
 Palavras, promessas e comparações proibidas, cada uma com o motivo.
