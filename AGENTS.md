@@ -35,7 +35,7 @@ A tabela abaixo é o caminho do vídeo. O estático planeja, escreve o brief e o
 | --- | --- | --- |
 | Planejamento | `criativos-anuncio` | `reels-organico` (pauta da semana) |
 | Copy e roteiro | `copy-anuncios` | `reels-organico` |
-| Edição | skill mestra da `/fluxo-de-edicao`, Remotion | a mesma |
+| Edição | `/editar`, Remotion | a mesma |
 | Resultado | `analise-trafego` (ROAS, CPA, vendas) | `reels-organico` (métricas orgânicas) |
 
 - O destino de cada vídeo fica em `projects/<AAAA-MM-DD_nome>/project.json`, a fonte da verdade
@@ -74,12 +74,13 @@ O caminho abaixo é o do anúncio pago. O do Reels orgânico troca as etapas 1, 
    estiverem instaladas).
 2. **Copy e roteiro:** `copy-anuncios`, com o método das globais `copywriting`, `ad-creative` e
    `copy-editing`.
-3. **Edição:** o fluxo montado pela `/fluxo-de-edicao`. A pasta de ferramentas dele (scripts,
-   perfis de estilo, `montagem.md`) é este repositório. O motor é o **Remotion**: cortes, motion,
-   zoom, legenda, áudio e render final saem dele, pelas skills `remotion-*`, e o vídeo é entregue
-   pronto, sem programa de edição. O que analisa o bruto (transcrição, rosto, silêncio) só grava
-   JSON, que a composição lê. Remotion é grátis até 3 pessoas na empresa; acima disso, Company
-   License.
+3. **Edição:** o fluxo já vem montado neste repositório, com a skill mestra `/editar` e as etapas
+   `edit-preparar`, `edit-cortes`, `edit-motion`, `edit-camera`, `edit-som` e `edit-render`. A
+   `/fluxo-de-edicao` só serve para adaptar o fluxo, e o que foi decidido fica no `montagem.md`.
+   O motor é o **Remotion**: cortes, motion, zoom, legenda, áudio e render final saem dele, pelas
+   skills `remotion-*`, e o vídeo é entregue pronto, sem programa de edição. O que analisa o bruto
+   (transcrição, rosto, silêncio) só grava JSON, que a composição lê. Remotion é grátis até 3
+   pessoas na empresa; acima disso, Company License.
 4. **Resultado:** `analise-trafego` lê o desempenho e decide o próximo teste.
 
 ## Marcas
@@ -93,9 +94,12 @@ vídeo nem no anúncio.
 
 | Pasta | O que é |
 | --- | --- |
-| `.claude/skills/` | as skills deste estúdio, e as do fluxo de edição quando a montagem as gravar aqui |
+| `.claude/skills/` | as skills deste estúdio, entre elas as do fluxo de edição (`editar` e `edit-*`) |
 | `brands/<marca>/` | o perfil da marca, o dossiê do público (`audience.md`), as rodadas (`rounds/`) e o histórico orgânico (`organic-posts.md`) |
-| `scripts/` | `check-environment.sh`: confere programas e skills antes do primeiro uso |
+| `perfis/<perfil>/` | o estilo de edição: identidade, motion, câmera, cortes, som e o catálogo de sfx; `_template/` é o modelo, e os arquivos de som em `sfx/` ficam fora do git |
+| `remotion/` | a composição que corta, anima, legenda e renderiza; cor, fonte e filtro só em `src/brand-identity.ts` |
+| `scripts/` | os scripts Python da edição, com os testes ao lado, e o `check-environment.sh`, que confere programas e skills antes do primeiro uso |
+| `.venv/`, `models/` | o Python da transcrição e o modelo de rosto, instalados pelo check. Fora do git |
 | `projects/<AAAA-MM-DD_nome>/` | um vídeo ou um lote de estáticos: `project.json`, brutos ou fotos reais, assets, renders e `_CLAUDE/`. Fora do git |
 
 ## Regras
