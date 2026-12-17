@@ -56,6 +56,17 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
   - a grade do perfil mostra só o recorte central 3:4 (1080×1440, 240 px abaixo do topo), então cada capa
     ganha uma prévia desse recorte para conferir que o texto e o rosto cabem nele.
 - Um final novo nunca sobrescreve o anterior.
+- **Impressão digital do estilo.** Com o final aprovado, o `style_fingerprint.py` mede 5 números no render
+  e nas referências de `perfis/<perfil>/referencias/` (fora do git), com a mesma régua dos dois lados:
+  - cortes por segundo: troca de cena do ffmpeg (`scdet` 8 ou mais) somada ao salto do rosto, porque o
+    jump cut de quem fala para a câmera quase não muda a cena;
+  - zooms por minuto: o rosto crescendo ou encolhendo 4% ou mais dentro de um plano;
+  - linha dos olhos: o quanto ela anda na tela, em % da altura;
+  - intervalo entre novidades: a mediana do tempo entre um corte, um zoom ou um gráfico e o próximo;
+  - palavras por segundo, pela transcrição.
+  Cada referência é medida uma vez e fica guardada pelo tamanho do arquivo em
+  `perfis/<perfil>/analises/fingerprint.json`, com a média dos renders ao lado da média das referências.
+  Os números orientam a conversa com a pessoa; nenhum vira regra sem ela dizer.
 
 ## Scripts
 | Script | Faz | Armadilhas |
@@ -64,6 +75,7 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
 | `scripts/check_render.py <_CLAUDE> --render renders/final_vNN.mp4 --cuts … --motion … --sound … --camera … --broll … --speed <cortes.velocidade>` | ffprobe (tamanho, fps, codecs, duração), ebur128 (loudness e pico contra o ganho do `sound_vNN.json`) e blackdetect, aceitando o escuro só dentro dos `list_card`; sai com 1 se algo técnico falha. Imprime a retenção (`scripts/retention_checks.py`) com alertas que não mudam a saída | comparar com o corte aprovado, não com o rascunho |
 | `.venv/bin/python scripts/cover_pick.py <_CLAUDE> --cuts cuts_vNN.json` | escolhe os 3 quadros da capa no vídeo da fonte do corte (`scripts/cover_score.py` dá a nota) e grava `analysis/cover_vNN.json` e `covers/frame_{1,2,3}_vNN.png` | precisa de `models/face_landmarker.task` (o `check-environment.sh` diz como baixar); lê o vídeo em sequência, nunca guarda os quadros na memória; não sobrescreve |
 | `remotion/` (capa) | de dentro de `remotion/`: `npx remotion still Cover <_CLAUDE>/covers/cover_<n>_vNN.png --public-dir=<_CLAUDE> --props='{"imageFile":"covers/frame_<n>_vNN.png","lines":[{"text":…,"accent":false},{"text":…,"accent":true}],"faceCenterY":<face_center_y do cover_vNN.json>}'`; depois `ffmpeg -i cover_<n>_vNN.png -vf crop=1080:1440:0:240 cover_<n>_3x4_vNN.png` | as palavras saem da fala do gancho escolhido, nunca inventadas; a composição recusa menos de 2 ou mais de 3 palavras |
+| `.venv/bin/python scripts/style_fingerprint.py perfis/<perfil> --render <_CLAUDE>/renders/final_vNN.mp4` | mede os 5 números do render e das referências (`scripts/style_metrics.py` faz a conta), grava `perfis/<perfil>/analises/fingerprint.json` e imprime a tabela você / referências | transcreve cada vídeo novo com o WhisperX, então a primeira medida de uma referência demora; um arquivo com o mesmo tamanho não é medido de novo |
 
 ## Passo a passo
 1. Status: todas as etapas anteriores `concluido`.
@@ -77,6 +89,8 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
 7. Com o final aprovado, rode o `cover_pick.py`, renderize as 3 capas com as palavras do gancho e as
    prévias 3:4, copie para `~/Downloads/<slug>_capa_<n>_vNN.png` e deixe a pessoa escolher. A escolhida
    fica em `render.capa`.
+8. Rode o `style_fingerprint.py` com o final aprovado e mostre a tabela. Uma diferença grande para as
+   referências vira sugestão para o próximo vídeo, nunca mudança neste.
 
 ## Resumo no chat
 Curto: caminho do final, duração, loudness e o que a conferência achou. Marque

@@ -5,3 +5,4 @@ node_modules/
 perfis/*/sfx/
 models/
 __pycache__/
+perfis/*/referencias/

@@ -41,7 +41,8 @@ Skills em `.claude/skills/` deste repositório.
 Em `scripts/`, com testes ao lado (`test_*.py`): `transcribe.py`, `video_state.py`, `cut_plan.py`,
 `audio_energy.py`, `seam_check.py`, `vocabulary.py`, `caption_blocks.py`, `detect_faces.py`, `camera_plan.py`, `sound_events.py`, `pick_sfx.py`,
 `sfx_peaks.py`, `sfx_level_diff.py`, `sfx_library_index.py`, `pace_report.py`,
-`retention_checks.py`, `check_render.py`, `cover_score.py` e `cover_pick.py`.
+`retention_checks.py`, `check_render.py`, `cover_score.py`, `cover_pick.py`, `style_metrics.py` e
+`style_fingerprint.py`.
 
 ## Próximo passo
 Preencher o perfil e editar o primeiro vídeo com `/editar`.
