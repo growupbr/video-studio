@@ -9,7 +9,8 @@ Junta corte, motion, câmera e som aprovados e renderiza o vídeo final. Não de
 ajuste pedido aqui volta para a etapa dele.
 
 - **Lê:** todos os blocos aprovados e os JSON das versões aprovadas.
-- **Escreve:** `_CLAUDE/renders/final_vNN.mp4`, bloco `render` (versão, caminho, duração, loudness).
+- **Escreve:** `_CLAUDE/renders/final_vNN.mp4`, `_CLAUDE/covers/cover_{1,2,3}_vNN.png`, bloco `render`
+  (versão, caminho, duração, loudness, capa).
 - **Próximo passo:** postar. A leitura do resultado é da `reels-organico` (orgânico) ou da
   `analise-trafego` (anúncio).
 
@@ -45,6 +46,15 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
   `--frames=0-<~8 s ÷ velocidade>` para `renders/gancho_{A,B,C}_vNN.mp4`, copie para
   `~/Downloads/<slug>_gancho_{A,B,C}_vNN.mp4` e **pare**: a pessoa escolhe. A escolhida vira a versão do
   final e fica no bloco `render.gancho`.
+- **Capa.** Depois do final aprovado, a capa sai do próprio vídeo, não do quadro 0:
+  - o `cover_pick.py` mede, em 1 quadro a cada 6 dos trechos do corte, o rosto pelo Face Landmarker do
+    MediaPipe: descarta piscada (`eyeBlink` acima de 0,4) e boca aberta (`jawOpen` acima de 0,3), dá nota
+    por nitidez do rosto × tamanho do rosto × frontalidade e fica com os 3 melhores, a 2 s ou mais um do
+    outro;
+  - a composição `Cover` põe 2 ou 3 palavras do gancho em pílulas da identidade (`brand-identity.ts`),
+    em 1080×1920; o texto vai para baixo do recorte 3:4 da grade, ou para cima quando o rosto está baixo;
+  - a grade do perfil mostra só o recorte central 3:4 (1080×1440, 240 px abaixo do topo), então cada capa
+    ganha uma prévia desse recorte para conferir que o texto e o rosto cabem nele.
 - Um final novo nunca sobrescreve o anterior.
 
 ## Scripts
@@ -52,6 +62,8 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
 | --- | --- | --- |
 | `remotion/` (render) | de dentro de `remotion/`: `npx remotion render Edit <_CLAUDE>/renders/final_vNN.mp4 --codec=h264 --audio-codec=aac --crf=18 --public-dir=<_CLAUDE> --props='{"cutsFile":…,"motionFile":…,"cameraFile":…,"soundFile":…,"brollFile":…,"cuts":null,"motion":null,"camera":null,"sound":null,"broll":null,"speed":<cortes.velocidade>}'`, em segundo plano | `--public-dir` ou caminho da mídia apontando para o projeto; concorrência ajustada à memória da máquina |
 | `scripts/check_render.py <_CLAUDE> --render renders/final_vNN.mp4 --cuts … --motion … --sound … --camera … --broll … --speed <cortes.velocidade>` | ffprobe (tamanho, fps, codecs, duração), ebur128 (loudness e pico contra o ganho do `sound_vNN.json`) e blackdetect, aceitando o escuro só dentro dos `list_card`; sai com 1 se algo técnico falha. Imprime a retenção (`scripts/retention_checks.py`) com alertas que não mudam a saída | comparar com o corte aprovado, não com o rascunho |
+| `.venv/bin/python scripts/cover_pick.py <_CLAUDE> --cuts cuts_vNN.json` | escolhe os 3 quadros da capa no vídeo da fonte do corte (`scripts/cover_score.py` dá a nota) e grava `analysis/cover_vNN.json` e `covers/frame_{1,2,3}_vNN.png` | precisa de `models/face_landmarker.task` (o `check-environment.sh` diz como baixar); lê o vídeo em sequência, nunca guarda os quadros na memória; não sobrescreve |
+| `remotion/` (capa) | de dentro de `remotion/`: `npx remotion still Cover <_CLAUDE>/covers/cover_<n>_vNN.png --public-dir=<_CLAUDE> --props='{"imageFile":"covers/frame_<n>_vNN.png","lines":[{"text":…,"accent":false},{"text":…,"accent":true}],"faceCenterY":<face_center_y do cover_vNN.json>}'`; depois `ffmpeg -i cover_<n>_vNN.png -vf crop=1080:1440:0:240 cover_<n>_3x4_vNN.png` | as palavras saem da fala do gancho escolhido, nunca inventadas; a composição recusa menos de 2 ou mais de 3 palavras |
 
 ## Passo a passo
 1. Status: todas as etapas anteriores `concluido`.
@@ -62,6 +74,9 @@ Se alguma etapa anterior não estiver `concluido`, pare e diga qual.
 5. Monte uma folha de quadros (`fps=1/3,scale=270:-1,tile=4x4`; o ffmpeg local não tem `drawtext`) e
    confira a zona segura a olho.
 6. Copie para `~/Downloads/<slug>_final_vNN.mp4` sem sobrescrever.
+7. Com o final aprovado, rode o `cover_pick.py`, renderize as 3 capas com as palavras do gancho e as
+   prévias 3:4, copie para `~/Downloads/<slug>_capa_<n>_vNN.png` e deixe a pessoa escolher. A escolhida
+   fica em `render.capa`.
 
 ## Resumo no chat
 Curto: caminho do final, duração, loudness e o que a conferência achou. Marque

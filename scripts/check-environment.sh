@@ -73,15 +73,20 @@ fi
 
 echo "Edição"
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
-if [ -x "$project_root/.venv/bin/python" ] && "$project_root/.venv/bin/python" -c 'import whisperx, cv2' >/dev/null 2>&1; then
-  report_ok "WhisperX e OpenCV em .venv"
+if [ -x "$project_root/.venv/bin/python" ] && "$project_root/.venv/bin/python" -c 'import whisperx, cv2, mediapipe' >/dev/null 2>&1; then
+  report_ok "WhisperX, OpenCV e MediaPipe em .venv"
 else
-  report_fail "WhisperX e OpenCV em .venv (uv venv --python 3.11 .venv && uv pip install --python .venv whisperx opencv-python-headless)"
+  report_fail "WhisperX, OpenCV e MediaPipe em .venv (uv venv --python 3.11 .venv && uv pip install --python .venv whisperx mediapipe)"
 fi
 if [ -f "$project_root/models/face_detection_yunet_2023mar.onnx" ]; then
   report_ok "modelo YuNet"
 else
   report_fail "modelo YuNet (curl -L --create-dirs -o models/face_detection_yunet_2023mar.onnx https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx)"
+fi
+if [ -f "$project_root/models/face_landmarker.task" ]; then
+  report_ok "modelo Face Landmarker"
+else
+  report_fail "modelo Face Landmarker (curl -L --create-dirs -o models/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task)"
 fi
 if [ -d "$project_root/remotion/node_modules" ]; then
   report_ok "Remotion instalado"
