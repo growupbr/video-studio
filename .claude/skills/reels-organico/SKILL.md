@@ -37,7 +37,7 @@ tema, promessa e texto ficam com a marca.
 
 1. Ler o perfil da marca inteiro, `brands/<marca>/brand.md`, com a seção "Orgânico".
 2. Se a seção "Orgânico" não tiver nome de série, perguntar uma vez e gravar a resposta no
-   `brand.md`. O nome de trabalho até lá é "O dono testa".
+   `brand.md`. Até a resposta, o campo `series` fica em branco.
 3. Ler o dossiê do público, `brands/<marca>/audience.md`, para as dores nas palavras do público.
    Se ele não existir, montá-lo pelo método da `criativos-anuncio`.
 4. Ler o histórico, `brands/<marca>/organic-posts.md`, para os vencedores e as palavras-chave já
