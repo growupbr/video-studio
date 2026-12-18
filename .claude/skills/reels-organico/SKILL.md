@@ -37,7 +37,7 @@ tema, promessa e texto ficam com a marca.
 
 1. Ler o perfil da marca inteiro, `brands/<marca>/brand.md`, com a seção "Orgânico".
 2. Se a seção "Orgânico" não tiver nome de série, perguntar uma vez e gravar a resposta no
-   `brand.md`. O nome de trabalho até lá é "O dono testa".
+   `brand.md`. Até a resposta, o campo `series` fica em branco.
 3. Ler o dossiê do público, `brands/<marca>/audience.md`, para as dores nas palavras do público.
    Se ele não existir, montá-lo pelo método da `criativos-anuncio`.
 4. Ler o histórico, `brands/<marca>/organic-posts.md`, para os vencedores e as palavras-chave já
@@ -151,6 +151,8 @@ aqui: plano misturado com medição contamina a mediana. As decisões desta skil
 | visualizações, espectadores únicos, interações, comentários, compartilhamentos, salvamentos | o alcance e o engajamento do próprio perfil |
 | visitas ao perfil, cliques no link, novos seguidores | o que o post levou ao perfil |
 | palavras-chave comentadas, DMs iniciadas | a conversão do formato |
+| duração, taxa de pulo, tempo médio assistido, retenção no último segundo | a retenção, lida nos insights do Reels: a taxa de pulo é a parcela que sai nos 3 primeiros segundos, e a retenção final sai do gráfico |
+| abertura, velocidade, palavras por segundo | como o vídeo foi editado, copiado do projeto quando a edição registrar; a abertura é o tipo do gancho (afirmação, pergunta primeiro, imagem primeiro) |
 | data da coleta | o dia em que os números foram lidos |
 
 Métrica que a conta não mostra é `indisponível`, nunca 0, e fica fora da mediana. Linha antiga sem
@@ -170,6 +172,13 @@ palavra-chave não é comunidade: é o formato funcionando.
 | Ângulo acima da mediana | repetir em até 30 dias, com assunto novo |
 | Ângulo abaixo da mediana em 3 posts seguidos | trocar o ângulo e manter o formato |
 | Menos de 12 posts publicados e medidos | o formato não é questionado |
+| Taxa de pulo acima da mediana | o problema é a abertura: o próximo vídeo testa outro tipo de abertura, com o assunto mantido |
+| Taxa de pulo na mediana ou abaixo, e tempo médio sobre a duração abaixo da mediana | o problema é o meio: ritmo, pausa ou trecho longo sem mudança visual |
+| Um tipo de abertura abaixo da mediana de pulo em 3 posts | ele sai da rotação |
+
+O tempo médio assistido conta as repetições e pode passar da duração; por isso a comparação é a razão
+tempo médio sobre duração, contra a mediana dessa razão no próprio perfil. Velocidade e palavras por
+segundo só entram numa conclusão quando há pelo menos três posts de cada lado da comparação.
 
 O relatório de cada rodada, com número em tudo e sem adjetivo:
 
@@ -177,7 +186,9 @@ O relatório de cada rodada, com número em tudo e sem adjetivo:
 2. A mediana do período.
 3. Os melhores e os piores, com link e o desvio da mediana.
 4. As palavras-chave e as DMs que cada post gerou.
-5. Os próximos testes, no máximo cinco, cada um com a hipótese e o número que decide.
+5. A retenção: taxa de pulo e tempo médio sobre a duração de cada post contra a mediana, por tipo de
+   abertura.
+6. Os próximos testes, no máximo cinco, cada um com a hipótese e o número que decide.
 
 ## Limites
 

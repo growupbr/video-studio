@@ -35,7 +35,8 @@ Claude pesquisa o público, escreve o roteiro, corta, anima, legenda e renderiza
    ./scripts/check-environment.sh
    ```
 
-   Ele lista o que falta e como instalar. Siga em frente quando ele disser que está tudo pronto.
+   Ele lista o que falta e como instalar, inclusive o `.venv/` da transcrição, o modelo de rosto em
+   `models/` e o `npm ci` dentro de `remotion/`. Siga em frente quando ele disser que está tudo pronto.
 
 ## Primeiro uso
 
@@ -43,9 +44,12 @@ Claude pesquisa o público, escreve o roteiro, corta, anima, legenda e renderiza
    voz, palavras proibidas, regras visuais e as provas com a fonte de cada uma. Se a marca vai
    postar Reels orgânico, preencha também a seção Orgânico. O Claude só escreve o que estiver no
    perfil.
-2. Abra o Claude Code na pasta (`claude`) e rode `/fluxo-de-edicao` uma vez. Ele entrevista você
-   sobre o seu estilo e monta as etapas da edição neste repositório. Quando perguntar como você
-   entrega o vídeo, responda "sem programa", com o Remotion como motor.
+2. Copie `perfis/_template/` para `perfis/<seu-perfil>/` e preencha o estilo de edição: identidade,
+   motion, câmera, cortes e som. Passe as cores, as fontes e o filtro da `identidade.md` para
+   `remotion/src/brand-identity.ts`; o kit vem com valores neutros.
+3. Abra o Claude Code na pasta (`claude`) e rode `/editar` com o bruto do vídeo. O fluxo de edição
+   já vem montado: preparar, cortes, motion, câmera, som e render, no Remotion. Para mudar o fluxo,
+   rode `/fluxo-de-edicao` e diga o que quer adaptar.
 
 ## Anúncio pago ou Reels orgânico
 
@@ -56,7 +60,7 @@ decide quem planeja, quem escreve e como o resultado é lido:
 | --- | --- | --- |
 | Planejamento | `criativos-anuncio` | `reels-organico` |
 | Roteiro | `copy-anuncios` | `reels-organico` |
-| Edição | a skill da `/fluxo-de-edicao`, no Remotion | a mesma |
+| Edição | `/editar`, no Remotion | a mesma |
 | Resultado | `analise-trafego`, por ROAS, CPA e vendas | `reels-organico`, por visualizações, salvamentos, compartilhamentos e DMs |
 
 O destino fica gravado em `projects/<AAAA-MM-DD_nome>/project.json`. Um mesmo bruto pode virar um
