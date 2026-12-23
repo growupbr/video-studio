@@ -25,6 +25,8 @@ export type MotionPart = {
 
 export type ListMarker = "check";
 
+export type ListLayout = "split" | "full";
+
 export type MotionItem = {
   id: string;
   kind: MotionItemKind;
@@ -32,6 +34,7 @@ export type MotionItem = {
   end_frame: number;
   parts: MotionPart[];
   marker?: ListMarker;
+  layout?: ListLayout;
 };
 
 export type AccentSymbol = "cup" | "plane" | "books";
@@ -52,7 +55,7 @@ export type MotionPlan = {
 };
 
 export const listPanels = (items: readonly MotionItem[]): MotionItem[] =>
-  items.filter((item) => item.kind === "list_card");
+  items.filter((item) => item.kind === "list_card" && item.layout !== "full");
 
 export const panelEdges = (
   item: MotionItem,
@@ -94,6 +97,8 @@ const MOTION_ITEM_KINDS: readonly string[] = [
 
 const LIST_MARKERS: readonly string[] = ["check"];
 
+const LIST_LAYOUTS: readonly string[] = ["split", "full"];
+
 const ACCENT_SYMBOLS: readonly string[] = ["cup", "plane", "books"];
 
 const isFrameRange = (value: Record<string, unknown>): boolean =>
@@ -131,7 +136,10 @@ export const isMotionItem = (value: unknown): value is MotionItem =>
   Array.isArray(value.parts) &&
   value.parts.every(isMotionPart) &&
   (value.marker === undefined ||
-    (typeof value.marker === "string" && LIST_MARKERS.includes(value.marker)));
+    (typeof value.marker === "string" &&
+      LIST_MARKERS.includes(value.marker))) &&
+  (value.layout === undefined ||
+    (typeof value.layout === "string" && LIST_LAYOUTS.includes(value.layout)));
 
 export const isAccent = (value: unknown): value is Accent =>
   isRecord(value) &&

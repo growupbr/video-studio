@@ -67,7 +67,8 @@ const takenRect = (
   scene: Scene,
 ): TimedRect => {
   const box = footprint(item);
-  const panelHeight = scene.height * PANEL_HEIGHT_RATIO;
+  const panelHeight =
+    item.layout === "full" ? scene.height : scene.height * PANEL_HEIGHT_RATIO;
   return {
     start_frame: item.start_frame,
     end_frame: item.end_frame,

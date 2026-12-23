@@ -48,7 +48,9 @@ mostre o alerta antes.
 - **Cartão da chamada.** Entra na palavra-chave e fica até o fim.
 - **Lista lida fora da câmera.** Quando quem fala lê uma lista olhando para outro lugar, o trecho vira cartão
   de tela cheia (`list_card`, fundo da identidade, sem o vídeo por baixo), com cada item entrando quando
-  é dito e a legenda escondida. O cartão cobre o trecho inteiro da leitura.
+  é dito e a legenda escondida. O cartão cobre o trecho inteiro da leitura e leva `"layout": "full"`;
+  sem o campo, a lista abre só o painel de baixo (`split`) e o rosto sobe, o que serve quando quem fala
+  olha para a câmera.
 - **B-roll.** Só onde a imagem diz a frase; se só enfeita, fica de fora. Duas formas, escolhidas pela
   pergunta "nesta frase pesa mais a imagem ou o rosto?":
   - **Tela cheia** quando a imagem conta a frase sozinha e a voz segue por baixo: ação ou cena concreta

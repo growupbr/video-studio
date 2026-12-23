@@ -38,7 +38,7 @@ test("a caption word rejects an icon with no asset", () => {
 
 const listItem = {
   id: "mo03",
-  kind: "list_card",
+  kind: "list_card" as const,
   start_frame: 0,
   end_frame: 40,
   parts: [{ text: "Decidir preço", accent: false, start_frame: 1 }],
@@ -69,6 +69,24 @@ test("only list cards open a panel", () => {
   assert.deepEqual(
     panels.map((panel) => panel.id),
     ["mo02"],
+  );
+});
+
+test("a list item accepts the split and full layouts and rejects any other", () => {
+  assert.equal(isMotionItem({ ...listItem, layout: "split" }), true);
+  assert.equal(isMotionItem({ ...listItem, layout: "full" }), true);
+  assert.equal(isMotionItem({ ...listItem, layout: "side" }), false);
+});
+
+test("a full screen list covers the person instead of opening a panel", () => {
+  const panels = listPanels([
+    { ...listItem, id: "mo02", layout: "full" as const },
+    { ...listItem, id: "mo03", layout: "split" as const },
+    { ...listItem, id: "mo05" },
+  ]);
+  assert.deepEqual(
+    panels.map((panel) => panel.id),
+    ["mo03", "mo05"],
   );
 });
 

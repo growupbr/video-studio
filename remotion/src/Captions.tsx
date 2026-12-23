@@ -36,6 +36,7 @@ const WordText: React.FC<{ word: CaptionWord; progress: number }> = ({
           color: colors.surface,
           textShadow: "none",
           transform: `scale(${settle(progress, KEYWORD_POP_FROM, 1)})`,
+          transformOrigin: "left center",
         }}
       >
         {word.text}
@@ -50,6 +51,7 @@ const WordText: React.FC<{ word: CaptionWord; progress: number }> = ({
           padding: "0 4px",
           color: colors.accent,
           transform: `scale(${settle(progress, EMPHASIS_POP_FROM, 1)})`,
+          transformOrigin: "left center",
         }}
       >
         {word.text}

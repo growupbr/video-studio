@@ -19,13 +19,19 @@ const CHECK_FRAMES = 8;
 const HALO_PEAK_FRAMES = 4;
 const HALO_FRAMES = 14;
 const HALO_BLUR = 18;
-const NUMBER_SIZE = 56;
-const TEXT_SIZE = 70;
-const CHECK_SIZE = 56;
-const ROW_GAP = 40;
 const PANEL_PADDING_TOP = 40;
 const ROW_RISE_PERCENT = 115;
 const WIPE_EDGE_HEIGHT = 14;
+
+type ListSizes = {
+  number: number;
+  text: number;
+  check: number;
+  rowGap: number;
+};
+
+const SPLIT_SIZES: ListSizes = { number: 56, text: 70, check: 56, rowGap: 40 };
+const FULL_SIZES: ListSizes = { number: 68, text: 86, check: 68, rowGap: 64 };
 
 const haloStrength = (frame: number, drawnFrame: number): number =>
   track(frame, [
@@ -38,17 +44,18 @@ const haloStrength = (frame: number, drawnFrame: number): number =>
     },
   ]);
 
-const CheckMark: React.FC<{ frame: number; startFrame: number }> = ({
-  frame,
-  startFrame,
-}) => {
+const CheckMark: React.FC<{
+  frame: number;
+  startFrame: number;
+  size: number;
+}> = ({ frame, startFrame, size }) => {
   const drawStart = startFrame + CHECK_DELAY;
   const halo = haloStrength(frame, drawStart + CHECK_FRAMES);
   return (
     <svg
       viewBox="0 0 100 100"
-      width={CHECK_SIZE}
-      height={CHECK_SIZE}
+      width={size}
+      height={size}
       style={{
         display: "inline-block",
         marginLeft: 18,
@@ -79,7 +86,8 @@ const ListRow: React.FC<{
   fps: number;
   isCurrent: boolean;
   marker: ListMarker | undefined;
-}> = ({ part, position, frame, fps, isCurrent, marker }) => {
+  sizes: ListSizes;
+}> = ({ part, position, frame, fps, isCurrent, marker, sizes }) => {
   const progress = enterSpring(frame, part.start_frame, fps, "default");
   const lastSpace = part.text.lastIndexOf(" ");
   const leadingWords = part.text.slice(0, lastSpace + 1);
@@ -103,7 +111,7 @@ const ListRow: React.FC<{
         <span
           style={{
             color: part.accent ? colors.accent : colors.text,
-            fontSize: NUMBER_SIZE,
+            fontSize: sizes.number,
             minWidth: 80,
             flexShrink: 0,
           }}
@@ -111,13 +119,17 @@ const ListRow: React.FC<{
           {String(position).padStart(2, "0")}
         </span>
         <span
-          style={{ color: colors.text, fontSize: TEXT_SIZE, lineHeight: 1.06 }}
+          style={{ color: colors.text, fontSize: sizes.text, lineHeight: 1.06 }}
         >
           {leadingWords}
           <span style={{ whiteSpace: "nowrap" }}>
             {lastWord}
             {marker === "check" && (
-              <CheckMark frame={frame} startFrame={part.start_frame} />
+              <CheckMark
+                frame={frame}
+                startFrame={part.start_frame}
+                size={sizes.check}
+              />
             )}
           </span>
         </span>
@@ -132,7 +144,9 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
 }) => {
   const frame = useCurrentFrame() + item.start_frame;
   const { fps, height } = useVideoConfig();
-  const panelHeight = height * PANEL_HEIGHT_RATIO;
+  const isFull = item.layout === "full";
+  const panelHeight = isFull ? height : height * PANEL_HEIGHT_RATIO;
+  const sizes = isFull ? FULL_SIZES : SPLIT_SIZES;
   const { enter, exit } = panelEdges(item, frame, fps, totalFrames);
   const wipe = wipeInset(enter, exit);
   const edgeTop = exit > 0 ? 100 - wipe.bottom : wipe.top;
@@ -153,7 +167,7 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
         style={{
           backgroundColor: colors.surface,
           justifyContent: "center",
-          paddingTop: PANEL_PADDING_TOP,
+          paddingTop: isFull ? safeZone.top : PANEL_PADDING_TOP,
           paddingBottom: safeZone.bottom,
           paddingLeft: safeZone.side + 24,
           paddingRight: safeZone.right,
@@ -161,7 +175,13 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
           fontWeight: 700,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: sizes.rowGap,
+          }}
+        >
           {item.parts.map((part, index) => (
             <ListRow
               key={part.start_frame}
@@ -171,6 +191,7 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
               fps={fps}
               isCurrent={part === current}
               marker={item.marker}
+              sizes={sizes}
             />
           ))}
         </div>
