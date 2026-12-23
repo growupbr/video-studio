@@ -101,3 +101,18 @@ export const clipGain = (frame: number, clip: CutClip): number => {
     ? edges * decibelsToGain(BREATH_GAIN_DB)
     : edges;
 };
+
+export const sourceFrameAt = (
+  plan: CutPlan,
+  planFrame: number,
+): number | null => {
+  let remaining = Math.floor(planFrame);
+  for (const clip of plan.clips) {
+    const length = clip.end_frame - clip.start_frame;
+    if (remaining < length) {
+      return clip.start_frame + remaining;
+    }
+    remaining -= length;
+  }
+  return null;
+};

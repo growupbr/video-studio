@@ -76,6 +76,12 @@ def collect_events(cuts: dict, motion: dict, camera: dict) -> list[dict]:
         for index, part in enumerate(item["parts"], start=1):
             if part["start_frame"] != item["start_frame"]:
                 raw_events.append({"frame": part["start_frame"], "kind": f"{item['kind']}_part", "source": f"{item['id']}.{index}"})
+    for accent in motion.get("accents", []):
+        raw_events.append({"frame": accent["start_frame"], "kind": "accent_in", "source": f"{accent['id']} {accent['icon']}"})
+    for block in motion["captions"]:
+        for word in block["words"]:
+            if "icon" in word:
+                raw_events.append({"frame": word["start_frame"], "kind": "word_icon", "source": f"{word['icon']} {word['text']}"})
     raw_events.sort(key=lambda event: (event["frame"], event["kind"]))
     return [
         {"id": f"ev{index:02d}", **event, "word": spoken_word(motion, event["frame"])}

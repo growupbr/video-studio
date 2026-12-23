@@ -11,7 +11,8 @@ chamada. Planeja primeiro, mostra o plano e só depois constrói. Não mexe na c
 - **Lê:** `cortes` aprovado, `transcricao`, `project.json` (chamada), `brands/<marca>/brand.md`, o
   perfil.
 - **Escreve:** bloco `motions` (itens `mo01…` no tempo do bruto), `_CLAUDE/motion_vNN.json`,
-  `_CLAUDE/renders/motion_vNN.mp4`.
+  `_CLAUDE/renders/motion_vNN.mp4`, as stills em `_CLAUDE/renders/stills_vNN/` e a crítica em
+  `_CLAUDE/analysis/motion_review_vNN.json`.
 - **Próximo passo:** `/edit-camera`.
 
 Se a `edit-cortes` não estiver `concluido`, pare e sugira terminá-la. Se o corte mudou depois do plano,
@@ -28,10 +29,20 @@ mostre o alerta antes.
   comentar) é a única que ganha a caixa. Se tudo vira caixa, a do CTA deixa de chamar atenção. O punch da
   câmera nasce das duas.
 - **Zona segura do Reels.** Nada nos 14% de cima nem nos 20% de baixo, e nada colado à direita, onde
-  ficam os botões.
-- **Curvas por papel.** Entrada com desaceleração (`power3.out`), saída mais curta que a entrada com
-  aceleração (`power2.in`), punch que assenta em cerca de 0,3 s (`power2.out`). Nada para seco.
+  ficam os botões. Os valores vivem em `safeZone`, no `brand-style.ts`.
+- **Zonas ocupadas.** O rosto (com 15% de margem, do `faces_vNN.json`) e a faixa da legenda são zonas
+  ocupadas, calculadas por quadro em `remotion/src/layout/`. Nada novo entra nelas: o `placeItems` e o
+  `placeAccents` procuram o lugar livre mais perto do pedido e, sem lugar, o item não entra. A única
+  exceção é o ícone preso a uma palavra da legenda (`icon` na palavra), que existe para dar foco a ela.
+- **Molas, não curvas.** Toda entrada e saída sai de `remotion/src/motion/`: `enterSpring` e
+  `exitProgress` com um dos quatro presets de `springs.ts`. `snappy` para texto e ícone pequeno,
+  `default` para cartão, `heavy` para o que ocupa a tela, `playful` só para o ícone de ênfase. A saída é
+  mais curta que a entrada, e nada desliza em linha reta nem para seco.
 - **Movimento secundário** só na periferia; nunca atravessa o rosto.
+- **Ícones.** Dois usos: o `accent` solto, num lugar livre fora do rosto e da legenda, e o `icon` preso
+  a uma palavra da legenda, que entra com ela. Ícone animado é Lottie (`@remotion/lottie`) em
+  `_CLAUDE/assets/`, e a origem e a licença de cada arquivo ficam num `SOURCES.md` ao lado. Traço
+  desenhado (sublinhado, círculo, seta) usa `evolvePath` de `@remotion/paths`.
 - **Título do gancho.** Mostra a fala inteira do gancho, uma parte por vez, cada uma no tempo da sua
   palavra. Nenhum trecho falado fica sem texto entre duas partes. Sai antes da segunda ideia.
 - **Cartão da chamada.** Entra na palavra-chave e fica até o fim.
@@ -57,26 +68,49 @@ mostre o alerta antes.
 ## Perfil
 - `perfis/<perfil>/identidade.md`: cores, fontes, caixa da palavra-chave e cor da palavra de peso; os
   valores de código ficam em `remotion/src/brand-identity.ts`.
-- `perfis/<perfil>/estilo-motion.md`: quadros de entrada e saída, posição e tamanho da legenda, título em
-  duas camadas, cartão no canto.
+- `perfis/<perfil>/estilo-motion.md`: velocidade, layout, elementos, molas por papel, posição e tamanho
+  da legenda, gancho e fim, e o teto de elementos por vídeo.
+- `perfis/<perfil>/referencias/motion/`: os vídeos de referência e as contact sheets; a crítica compara
+  o render com eles.
 - `brands/<marca>/brand.md`: palavras proibidas e o que nunca usar.
 
 ## Scripts
 | Script | Faz | Armadilhas |
 | --- | --- | --- |
 | `scripts/caption_blocks.py <_CLAUDE> --cuts cuts_vNN.json --items motion_items_vNN.json --keywords <palavra do CTA> --emphasis <palavras de peso> --out motion_vNN.json` | agrupa as palavras dos segmentos em blocos de 2 a 3, já no tempo da sequência, e marca palavra-chave e palavra de peso | não quebrar entre artigo e nome; respeitar o tempo mínimo de leitura; tempos vindos do corte aprovado |
-| `remotion/` (legenda, `hook_title`, `list_card`, `cta`) | lê `motion_vNN.json` e anima por `interpolate` e `Easing` | fontes por `@remotion/google-fonts`, carregadas antes do primeiro quadro; título com `nowrap`; tudo derivado de `useCurrentFrame`, nunca de CSS animation |
+| `remotion/` (legenda, `hook_title`, `list_card`, `cta_card`, `accents`) | lê `motion_vNN.json` e o `faces_vNN.json` (prop `facesFile`) e anima pelas molas de `motion/` | fontes por `@remotion/google-fonts`, carregadas antes do primeiro quadro; título com `nowrap`; tudo derivado de `useCurrentFrame`, nunca de CSS animation; sem `faces`, as zonas não conhecem o rosto |
+| `.venv/bin/python scripts/detect_faces.py <_CLAUDE> --video media/<intermediário>` | a caixa do rosto por quadro, que vira zona ocupada | o mesmo da `edit-camera`; roda aqui quando o `faces_vNN.json` ainda não existe |
+| `scripts/motion_review.py sheets <_CLAUDE> --render renders/motion_vNN.mp4 --motion motion_vNN.json --speed <velocidade> --version <n>` | grava em `analysis/motion_review_sheets_vNN/` a contact sheet, o teste de celular e uma faixa por evento de motion | recusa uma versão que já existe; os quadros do plano viram tempo do render pela velocidade |
+| `scripts/motion_review.py gate <_CLAUDE> --review analysis/motion_review_vNN.json` | libera o vídeo só com 3 rodadas ou mais, nota inteira de 1 a 10 nos sete critérios, até 3 problemas com tempo por rodada, as seis checagens de slop presentes e, na última rodada, toda nota ≥ 8 e nenhum slop com tempo | não dá nota: só confere a crítica escrita |
+| `scripts/motion_review.py same <a> <b>` | compara o md5 de dois arquivos inteiros | o áudio entra no md5; para comparar só a imagem, ver a seção 6 das regras comuns |
 
 ## Passo a passo
-1. Status e pendências.
-2. Escreva o plano (`mo01…`) e mostre à pessoa em lista curta. Espere o "sim".
-3. Gere os blocos de legenda e o `motion_vNN.json`.
-4. Construa os componentes que faltarem no `remotion/`.
-5. Renderize o rascunho em 540×960 com o corte e o motion. **Primeira vez:** um trecho de 5 s com o
-   gancho antes do vídeo inteiro.
+Seis portões. Cada um termina mostrando o resultado e esperando o ok da pessoa; um portão recusado volta
+a si mesmo, nunca pula para o seguinte.
+
+1. **Shotlist.** Status e pendências. Escreva o plano (`mo01…`), um item por linha: o quê, a palavra e o
+   tempo, a zona onde fica, a mola e o sfx que o acompanha. Espere o "sim".
+2. **Stills.** Gere os blocos de legenda e o `motion_vNN.json`, construa os componentes que faltarem e
+   renderize um still por item no quadro em que ele assenta, em `renders/stills_vNN/`:
+   `npx remotion still Edit <saida>.png --frame=<quadro>`, com o mesmo `--public-dir` e as mesmas
+   `--props` do render. O quadro do plano dividido pela velocidade, arredondado, é o quadro da
+   composição. A pessoa aprova a composição parada antes do movimento.
+3. **Animatic.** Rascunho em 540×960 (`--scale=0.5`) com o corte e o motion. **Primeira vez:** um
+   trecho de 5 s com o gancho antes do vídeo inteiro.
+4. **Passada completa.** O vídeo inteiro em 1080×1920, em `renders/motion_vNN.mp4`.
+5. **Crítica ×3.** Rode o `motion_review.py sheets` sobre a passada e escreva
+   `analysis/motion_review_vNN.json` com três rodadas ou mais. Cada rodada olha as sheets e as
+   referências do perfil, dá a nota de cada critério (hook, phone_readability, motion_quality, variety,
+   composition, brand_fidelity, sound_sync), lista até três problemas com o tempo e responde às seis
+   checagens de slop: everything_fades_in, centered_title_over_gradient, corner_label,
+   blurry_or_overlapping_text, linear_slide e dead_beat. Entre uma rodada e outra, corrija o que ela
+   apontou numa versão nova. Só passa quando o `gate` sai com código 0.
+6. **Polimento.** Com o gate verde, o último ajuste fino (tempo de uma entrada, um pixel de margem) e o
+   render final da etapa. Mostre a crítica final junto do vídeo.
 
 ## Resumo no chat
-Curto: quantos itens, o que cada ênfase destaca e o caminho do render. Marque `aguardando_aprovacao`.
+Curto: o portão em que está, quantos itens, o que cada ênfase destaca, as notas da última rodada de
+crítica e o caminho do render. Marque `aguardando_aprovacao`.
 
 ## Revisão
 Pelo id (`mo03 mais lento`, `mo05 sai`) ou pelo tempo. Ajustar só o citado, gerar versão nova e anotar
