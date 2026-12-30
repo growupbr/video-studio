@@ -1,4 +1,5 @@
 import { Edges, edges } from "./motion/timeline";
+import { Screen, parseScreens } from "./screen-plan";
 import { fetchStaticJson, isRecord } from "./static-json";
 
 export type CaptionWord = {
@@ -15,7 +16,11 @@ export type CaptionBlock = {
   words: CaptionWord[];
 };
 
-export type MotionItemKind = "hook_title" | "list_card" | "cta_card";
+export type MotionItemKind =
+  | "hook_title"
+  | "list_card"
+  | "cta_card"
+  | "org_chart";
 
 export type MotionPart = {
   text: string;
@@ -35,6 +40,7 @@ export type MotionItem = {
   parts: MotionPart[];
   marker?: ListMarker;
   layout?: ListLayout;
+  mascot_frame?: number;
 };
 
 export type AccentSymbol = "cup" | "plane" | "books";
@@ -52,10 +58,15 @@ export type MotionPlan = {
   captions: CaptionBlock[];
   items: MotionItem[];
   accents: Accent[];
+  screens: Screen[];
 };
 
 export const listPanels = (items: readonly MotionItem[]): MotionItem[] =>
   items.filter((item) => item.kind === "list_card" && item.layout !== "full");
+
+export const isFullPanel = (item: MotionItem): boolean =>
+  item.kind === "org_chart" ||
+  (item.kind === "list_card" && item.layout === "full");
 
 export const panelEdges = (
   item: MotionItem,
@@ -93,6 +104,7 @@ const MOTION_ITEM_KINDS: readonly string[] = [
   "hook_title",
   "list_card",
   "cta_card",
+  "org_chart",
 ];
 
 const LIST_MARKERS: readonly string[] = ["check"];
@@ -139,7 +151,9 @@ export const isMotionItem = (value: unknown): value is MotionItem =>
     (typeof value.marker === "string" &&
       LIST_MARKERS.includes(value.marker))) &&
   (value.layout === undefined ||
-    (typeof value.layout === "string" && LIST_LAYOUTS.includes(value.layout)));
+    (typeof value.layout === "string" &&
+      LIST_LAYOUTS.includes(value.layout))) &&
+  (value.mascot_frame === undefined || Number.isInteger(value.mascot_frame));
 
 export const isAccent = (value: unknown): value is Accent =>
   isRecord(value) &&
@@ -189,6 +203,7 @@ export const parseMotionPlan = (value: unknown, source: string): MotionPlan => {
     captions: value.captions as CaptionBlock[],
     items: value.items as MotionItem[],
     accents: accents as Accent[],
+    screens: parseScreens(value.screens, source),
   };
 };
 

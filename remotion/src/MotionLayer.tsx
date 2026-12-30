@@ -27,7 +27,9 @@ import {
 } from "./layout/placement";
 import { Scene } from "./layout/zones";
 import { ListCard } from "./ListCard";
-import { Accent, MotionItem, MotionPlan } from "./motion-plan";
+import { ScreenLayer } from "./ScreenLayer";
+import { OrgChart } from "./OrgChart";
+import { Accent, isFullPanel, MotionItem, MotionPlan } from "./motion-plan";
 
 const SLOT_STEP = 24;
 const ACCENT_PREFERRED_TOP = 560;
@@ -49,6 +51,7 @@ const footprint = (item: MotionItem): Footprint | null => {
         preferredTop: CTA_PREFERRED_TOP,
       };
     case "list_card":
+    case "org_chart":
       return null;
   }
 };
@@ -67,8 +70,9 @@ const takenRect = (
   scene: Scene,
 ): TimedRect => {
   const box = footprint(item);
-  const panelHeight =
-    item.layout === "full" ? scene.height : scene.height * PANEL_HEIGHT_RATIO;
+  const panelHeight = isFullPanel(item)
+    ? scene.height
+    : scene.height * PANEL_HEIGHT_RATIO;
   return {
     start_frame: item.start_frame,
     end_frame: item.end_frame,
@@ -116,6 +120,8 @@ const MotionItemView: React.FC<{
       );
     case "list_card":
       return <ListCard item={item} totalFrames={totalFrames} />;
+    case "org_chart":
+      return <OrgChart item={item} totalFrames={totalFrames} />;
     case "cta_card":
       return (
         <CtaCard
@@ -158,23 +164,32 @@ export const MotionLayer: React.FC<{ plan: MotionPlan; scene: Scene }> = ({
       }),
     [plan.accents, plan.items, tops, scene],
   );
+  const renderItem = (item: MotionItem) => (
+    <Sequence
+      key={item.id}
+      name={item.id}
+      from={item.start_frame}
+      durationInFrames={item.end_frame - item.start_frame}
+    >
+      <MotionItemView
+        item={item}
+        totalFrames={plan.duration_frames}
+        tops={tops}
+      />
+    </Sequence>
+  );
+  const charts = plan.items.filter((item) => item.kind === "org_chart");
+  const overlays = plan.items.filter((item) => item.kind !== "org_chart");
   return (
     <AbsoluteFill>
-      <Captions blocks={plan.captions} />
-      {plan.items.map((item) => (
-        <Sequence
-          key={item.id}
-          name={item.id}
-          from={item.start_frame}
-          durationInFrames={item.end_frame - item.start_frame}
-        >
-          <MotionItemView
-            item={item}
-            totalFrames={plan.duration_frames}
-            tops={tops}
-          />
-        </Sequence>
-      ))}
+      {charts.map(renderItem)}
+      <ScreenLayer screens={plan.screens} totalFrames={plan.duration_frames} />
+      <Captions
+        blocks={plan.captions}
+        screens={plan.screens}
+        totalFrames={plan.duration_frames}
+      />
+      {overlays.map(renderItem)}
       {plan.accents.map((accent) => (
         <Sequence
           key={accent.id}

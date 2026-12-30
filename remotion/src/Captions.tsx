@@ -9,6 +9,8 @@ import { colors, fonts } from "./brand-identity";
 import { captionStyle } from "./brand-style";
 import { CaptionBlock, CaptionWord } from "./motion-plan";
 import { enterSpring } from "./motion/timeline";
+import { Screen, stagePresenceAt } from "./screen-plan";
+import { captionCenterY } from "./stage-layout";
 
 const CAPTION_SHADOW =
   "0 2px 4px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 0, 0, 0.55)";
@@ -87,9 +89,19 @@ const Word: React.FC<{ word: CaptionWord; progress: number }> = ({
   );
 };
 
-const CaptionBlockView: React.FC<{ block: CaptionBlock }> = ({ block }) => {
+const CaptionBlockView: React.FC<{
+  block: CaptionBlock;
+  screens: readonly Screen[];
+  totalFrames: number;
+}> = ({ block, screens, totalFrames }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const presence = stagePresenceAt(
+    screens,
+    frame + block.start_frame,
+    fps,
+    totalFrames,
+  );
   const spoken = block.words.filter(
     (word) => word.start_frame - block.start_frame <= frame,
   );
@@ -97,7 +109,7 @@ const CaptionBlockView: React.FC<{ block: CaptionBlock }> = ({ block }) => {
     <div
       style={{
         position: "absolute",
-        top: captionStyle.centerY,
+        top: captionCenterY(presence),
         left: captionStyle.side,
         right: captionStyle.side,
         display: "flex",
@@ -130,7 +142,11 @@ const CaptionBlockView: React.FC<{ block: CaptionBlock }> = ({ block }) => {
   );
 };
 
-export const Captions: React.FC<{ blocks: CaptionBlock[] }> = ({ blocks }) => (
+export const Captions: React.FC<{
+  blocks: CaptionBlock[];
+  screens: readonly Screen[];
+  totalFrames: number;
+}> = ({ blocks, screens, totalFrames }) => (
   <>
     {blocks.map((block) => (
       <Sequence
@@ -139,7 +155,11 @@ export const Captions: React.FC<{ blocks: CaptionBlock[] }> = ({ blocks }) => (
         from={block.start_frame}
         durationInFrames={block.end_frame - block.start_frame}
       >
-        <CaptionBlockView block={block} />
+        <CaptionBlockView
+          block={block}
+          screens={screens}
+          totalFrames={totalFrames}
+        />
       </Sequence>
     ))}
   </>

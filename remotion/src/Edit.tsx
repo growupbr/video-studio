@@ -16,6 +16,7 @@ import { FaceTrack, loadFaceTrack } from "./layout/face-track";
 import { Scene } from "./layout/zones";
 import { listPanels, loadMotionPlan, MotionPlan } from "./motion-plan";
 import { MotionLayer } from "./MotionLayer";
+import { PresenterStage } from "./PresenterStage";
 import { loadSoundPlan, SoundPlan, voiceVolume } from "./sound-plan";
 import { SfxLayer } from "./SfxLayer";
 import { SplitScreen } from "./SplitScreen";
@@ -162,28 +163,37 @@ export const Edit: React.FC<EditProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <Sequence name="timeline" playbackRate={speed}>
-        <AbsoluteFill style={{ filter: videoGrade }}>
-          <SplitScreen
-            plan={broll}
-            camera={camera}
-            panels={panels}
-            totalFrames={cuts.duration_frames}
-          >
-            <CameraLayer plan={camera}>
-              <Series>
-                {cuts.clips.map((clip) => (
-                  <Series.Sequence
-                    key={clip.id}
-                    name={clip.id}
-                    durationInFrames={clip.end_frame - clip.start_frame}
-                  >
-                    <ClipVideo video={cuts.video} clip={clip} volume={volume} />
-                  </Series.Sequence>
-                ))}
-              </Series>
-            </CameraLayer>
-          </SplitScreen>
-        </AbsoluteFill>
+        <PresenterStage
+          screens={motion === null ? [] : motion.screens}
+          totalFrames={cuts.duration_frames}
+        >
+          <AbsoluteFill style={{ filter: videoGrade }}>
+            <SplitScreen
+              plan={broll}
+              camera={camera}
+              panels={panels}
+              totalFrames={cuts.duration_frames}
+            >
+              <CameraLayer plan={camera}>
+                <Series>
+                  {cuts.clips.map((clip) => (
+                    <Series.Sequence
+                      key={clip.id}
+                      name={clip.id}
+                      durationInFrames={clip.end_frame - clip.start_frame}
+                    >
+                      <ClipVideo
+                        video={cuts.video}
+                        clip={clip}
+                        volume={volume}
+                      />
+                    </Series.Sequence>
+                  ))}
+                </Series>
+              </CameraLayer>
+            </SplitScreen>
+          </AbsoluteFill>
+        </PresenterStage>
         {motion !== null && scene !== null && (
           <MotionLayer plan={motion} scene={scene} />
         )}

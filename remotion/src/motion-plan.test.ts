@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   isAccent,
   isCaptionWord,
+  isFullPanel,
   isMotionItem,
   listPanels,
   MotionItem,
@@ -90,6 +91,38 @@ test("a full screen list covers the person instead of opening a panel", () => {
   );
 });
 
+const orgChart = {
+  ...listItem,
+  id: "mo06",
+  kind: "org_chart" as const,
+  parts: [
+    { text: "CLAUDE", accent: true, start_frame: 0 },
+    { text: "Copywriter", accent: false, start_frame: 8 },
+  ],
+};
+
+test("an org chart is a valid motion item", () => {
+  assert.equal(isMotionItem(orgChart), true);
+});
+
+test("an org chart and a full screen list cover the whole screen", () => {
+  assert.equal(isFullPanel(orgChart), true);
+  assert.equal(isFullPanel({ ...listItem, layout: "full" as const }), true);
+});
+
+test("a split list and a title do not cover the whole screen", () => {
+  assert.equal(isFullPanel({ ...listItem, layout: "split" as const }), false);
+  assert.equal(isFullPanel(listItem), false);
+  assert.equal(
+    isFullPanel({ ...listItem, kind: "hook_title" as const }),
+    false,
+  );
+});
+
+test("an org chart covers the person instead of opening a panel", () => {
+  assert.deepEqual(listPanels([orgChart]), []);
+});
+
 const panelItem = (kind: MotionItem["kind"]): MotionItem => ({
   id: "mo02",
   kind,
@@ -170,4 +203,26 @@ test("a plan with an invalid accent stops with the accent", () => {
       ),
     /rocket/,
   );
+});
+
+test("a plan made before screens existed parses with no screens", () => {
+  assert.deepEqual(parseMotionPlan(planJson, "test").screens, []);
+});
+
+test("a plan with an invalid screen stops with the screen", () => {
+  assert.throws(
+    () =>
+      parseMotionPlan(
+        { ...planJson, screens: [{ id: "sc01", shots: [] }] },
+        "test",
+      ),
+    /sc01/,
+  );
+});
+
+test("an org chart accepts an integer mascot frame and rejects any other", () => {
+  const chart = { ...listItem, kind: "org_chart" };
+  assert.equal(isMotionItem({ ...chart, mascot_frame: 12 }), true);
+  assert.equal(isMotionItem({ ...chart, mascot_frame: 1.5 }), false);
+  assert.equal(isMotionItem({ ...chart, mascot_frame: "12" }), false);
 });

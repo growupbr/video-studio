@@ -10,7 +10,8 @@ import { PANEL_HEIGHT_RATIO } from "./broll-plan";
 import { safeZone } from "./brand-style";
 import { DrawnStroke } from "./DrawnStroke";
 import { ListMarker, MotionItem, MotionPart, panelEdges } from "./motion-plan";
-import { enterSpring, track, wipeInset } from "./motion/timeline";
+import { enterSpring, track } from "./motion/timeline";
+import { WipePanel } from "./WipePanel";
 
 const PAST_ITEM_OPACITY = 0.4;
 const CHECK_PATH = "M14 54 L40 78 L88 24";
@@ -21,7 +22,6 @@ const HALO_FRAMES = 14;
 const HALO_BLUR = 18;
 const PANEL_PADDING_TOP = 40;
 const ROW_RISE_PERCENT = 115;
-const WIPE_EDGE_HEIGHT = 14;
 
 type ListSizes = {
   number: number;
@@ -148,20 +148,14 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
   const panelHeight = isFull ? height : height * PANEL_HEIGHT_RATIO;
   const sizes = isFull ? FULL_SIZES : SPLIT_SIZES;
   const { enter, exit } = panelEdges(item, frame, fps, totalFrames);
-  const wipe = wipeInset(enter, exit);
-  const edgeTop = exit > 0 ? 100 - wipe.bottom : wipe.top;
   const spoken = item.parts.filter((part) => part.start_frame <= frame);
   const current = spoken.at(-1);
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        top: height - panelHeight,
-        height: panelHeight,
-        clipPath: `inset(${wipe.top}% 0 ${wipe.bottom}% 0)`,
-      }}
+    <WipePanel
+      enter={enter}
+      exit={exit}
+      top={height - panelHeight}
+      height={panelHeight}
     >
       <AbsoluteFill
         style={{
@@ -196,19 +190,6 @@ export const ListCard: React.FC<{ item: MotionItem; totalFrames: number }> = ({
           ))}
         </div>
       </AbsoluteFill>
-      {edgeTop > 0 && edgeTop < 100 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: `${edgeTop}%`,
-            height: WIPE_EDGE_HEIGHT,
-            marginTop: exit > 0 ? -WIPE_EDGE_HEIGHT : 0,
-            backgroundColor: colors.accent,
-          }}
-        />
-      )}
-    </div>
+    </WipePanel>
   );
 };

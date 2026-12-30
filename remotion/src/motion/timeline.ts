@@ -25,6 +25,14 @@ export const enterSpring = (
 ): number =>
   spring({ frame, fps, delay: startFrame, config: springPresets[preset] });
 
+export const arrival = (
+  frame: number,
+  startFrame: number,
+  fps: number,
+  preset: SpringPreset,
+): number =>
+  startFrame <= 0 ? 1 : enterSpring(frame, startFrame, fps, preset);
+
 export const exitProgress = (
   frame: number,
   endFrame: number,
@@ -48,7 +56,7 @@ export const edges = ({
   totalFrames,
   preset,
 }: EdgesInput): Edges => {
-  const enter = enterSpring(frame, startFrame, fps, preset);
+  const enter = arrival(frame, startFrame, fps, preset);
   const exit = exitProgress(frame, endFrame, totalFrames);
   return { enter, exit, visibility: enter * (1 - exit) };
 };

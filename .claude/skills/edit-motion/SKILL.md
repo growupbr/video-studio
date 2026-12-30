@@ -51,6 +51,32 @@ mostre o alerta antes.
   é dito e a legenda escondida. O cartão cobre o trecho inteiro da leitura e leva `"layout": "full"`;
   sem o campo, a lista abre só o painel de baixo (`split`) e o rosto sobe, o que serve quando quem fala
   olha para a câmera.
+- **Organograma.** Quando a fala apresenta uma estrutura (um todo e as partes dele, um papel e o que ele
+  faz), o trecho vira um painel de tela cheia em árvore (`org_chart`): a primeira parte é a raiz, em
+  destaque, e as outras descem por um tronco, cada uma entrando no tempo da palavra que a cita; a parte
+  com `accent` sai na cor de destaque. A legenda continua visível por cima, e o `hook_title` e o
+  `cta_card` ficam por cima dele. Até 5 partes abaixo da raiz, curtas, para caber acima da legenda.
+  Quando a raiz é a ferramenta e a fala diz o nome dela, `mascot_frame` (o quadro da palavra) põe
+  ao lado da raiz um mascote em pixel, na cor de destaque, que entra num pop e quica no lugar,
+  com as pernas alternadas e uma piscada. Só na raiz, nunca em cima da legenda.
+- **Tela de demonstração.** Quando a fala mostra uma ferramenta trabalhando (o que ela faz, passo a
+  passo), o trecho vira tela (`screens` no `motion_vNN.json`, ao lado de `items`): o rosto encolhe para
+  um cartão embaixo, uma janela ocupa o alto e a legenda desce para o vão entre os dois. Cada tela tem
+  `id`, `start_frame`, `end_frame`, `step`/`steps` (o rastreador numerado no topo), `label`, `role` e
+  `shots`, que se sucedem dentro da janela:
+  - `browser`: print real da página (`image`, `image_width`, `image_height`, `url`), com `highlights`
+    em pixels da imagem; o cursor vai até cada destaque. Print recortado em `assets/screens/`, sem dado
+    de conta nem texto que a marca proíbe.
+  - `terminal`: `command` digitado a partir de `command_frame` e `rows` com `label`, `result` e
+    `result_frame`.
+  - `chat`: `question`, `tabs` e `answers`.
+  - `card`: `title`, `badge` opcional e `rows`.
+
+  Toda linha tem `frame` no tempo da palavra que a cita e `tone` (`normal`, `accent`, `muted`,
+  `strike`). O rosto volta a encher a tela entre duas telas, e é ali que entra o `hook_title` do
+  trecho; as telas alternam com o rosto, nunca duas seguidas. Nada inventado na tela: número, nota ou
+  resultado de exemplo leva a palavra "exemplo". As folhas da revisão cobrem os `items`; os quadros das
+  telas se tiram à parte, um por shot, e entram na rodada.
 - **B-roll.** Só onde a imagem diz a frase; se só enfeita, fica de fora. Duas formas, escolhidas pela
   pergunta "nesta frase pesa mais a imagem ou o rosto?":
   - **Tela cheia** quando a imagem conta a frase sozinha e a voz segue por baixo: ação ou cena concreta
@@ -80,7 +106,7 @@ mostre o alerta antes.
 | Script | Faz | Armadilhas |
 | --- | --- | --- |
 | `scripts/caption_blocks.py <_CLAUDE> --cuts cuts_vNN.json --items motion_items_vNN.json --keywords <palavra do CTA> --emphasis <palavras de peso> --out motion_vNN.json` | agrupa as palavras dos segmentos em blocos de 2 a 3, já no tempo da sequência, e marca palavra-chave e palavra de peso | não quebrar entre artigo e nome; respeitar o tempo mínimo de leitura; tempos vindos do corte aprovado |
-| `remotion/` (legenda, `hook_title`, `list_card`, `cta_card`, `accents`) | lê `motion_vNN.json` e o `faces_vNN.json` (prop `facesFile`) e anima pelas molas de `motion/` | fontes por `@remotion/google-fonts`, carregadas antes do primeiro quadro; título com `nowrap`; tudo derivado de `useCurrentFrame`, nunca de CSS animation; sem `faces`, as zonas não conhecem o rosto |
+| `remotion/` (legenda, `hook_title`, `list_card`, `org_chart`, `cta_card`, `accents`, `screens`) | lê `motion_vNN.json` e o `faces_vNN.json` (prop `facesFile`) e anima pelas molas de `motion/` | fontes por `@remotion/google-fonts`, carregadas antes do primeiro quadro; título com `nowrap`; tudo derivado de `useCurrentFrame`, nunca de CSS animation; sem `faces`, as zonas não conhecem o rosto |
 | `.venv/bin/python scripts/detect_faces.py <_CLAUDE> --video media/<intermediário>` | a caixa do rosto por quadro, que vira zona ocupada | o mesmo da `edit-camera`; roda aqui quando o `faces_vNN.json` ainda não existe |
 | `scripts/motion_review.py sheets <_CLAUDE> --render renders/motion_vNN.mp4 --motion motion_vNN.json --speed <velocidade> --version <n>` | grava em `analysis/motion_review_sheets_vNN/` a contact sheet, o teste de celular e uma faixa por evento de motion | recusa uma versão que já existe; os quadros do plano viram tempo do render pela velocidade |
 | `scripts/motion_review.py gate <_CLAUDE> --review analysis/motion_review_vNN.json` | libera o vídeo só com 3 rodadas ou mais, nota inteira de 1 a 10 nos sete critérios, até 3 problemas com tempo por rodada, as seis checagens de slop presentes e, na última rodada, toda nota ≥ 8 e nenhum slop com tempo | não dá nota: só confere a crítica escrita |

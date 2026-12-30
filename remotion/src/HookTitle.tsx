@@ -2,7 +2,7 @@ import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { colors, fonts } from "./brand-identity";
 import { safeZone } from "./brand-style";
 import { MotionItem, MotionPart } from "./motion-plan";
-import { enterSpring, exitProgress } from "./motion/timeline";
+import { arrival, exitProgress } from "./motion/timeline";
 
 export const HOOK_PREFERRED_TOP = safeZone.top + 30;
 export const HOOK_LEFT = safeZone.side;
@@ -28,7 +28,7 @@ const HookLine: React.FC<{ part: MotionPart; frame: number; fps: number }> = ({
   frame,
   fps,
 }) => {
-  const progress = enterSpring(frame, part.start_frame, fps, "default");
+  const progress = arrival(frame, part.start_frame, fps, "default");
   if (progress === 0) {
     return null;
   }

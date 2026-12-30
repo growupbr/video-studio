@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { edges, swapAlpha, track, wipeInset } from "./timeline";
+import { arrival, edges, swapAlpha, track, wipeInset } from "./timeline";
 
 const FPS = 24;
 const window = { startFrame: 10, endFrame: 60, totalFrames: 100 };
@@ -35,6 +35,19 @@ test("edges never exits an element that lasts until the end of the video", () =>
     edges({ ...lastWindow, frame: 99, fps: FPS, preset: "heavy" }).exit,
     0,
   );
+});
+
+test("edges never enters an element that starts on the video's first frame", () => {
+  const openingWindow = { ...window, startFrame: 0 };
+  assert.equal(
+    edges({ ...openingWindow, frame: 0, fps: FPS, preset: "heavy" }).enter,
+    1,
+  );
+});
+
+test("arrival is complete on the first frame only for what starts there", () => {
+  assert.equal(arrival(0, 0, FPS, "default"), 1);
+  assert.equal(arrival(10, 10, FPS, "default"), 0);
 });
 
 test("edges visibility is the entrance times what is left of the exit", () => {
