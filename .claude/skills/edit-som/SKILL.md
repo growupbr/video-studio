@@ -19,8 +19,13 @@ Se a `edit-camera` não estiver `concluido`, pare e sugira terminá-la.
   evita distorção. O ganho entra na composição, não num WAV novo:
   `voice.gain_db` do `sound_vNN.json` vira o `volume` linear do `Video`. Quando o pico limita o ganho, a voz
   fica abaixo do alvo; o Instagram normaliza no app, então não se aplica limitador fora do Remotion.
-- **Eventos.** Um script junta no tempo da sequência os cortes, os movimentos da câmera e as entradas e
-  saídas do motion, cada um com id estável e a palavra dita naquele instante.
+- **Eventos.** Um script junta no tempo da sequência os cortes, os movimentos da câmera, as entradas e
+  saídas do motion, a entrada de cada ícone de destaque (`accent_in`) e de cada ícone preso a uma palavra
+  da legenda (`word_icon`), cada um com id estável e a palavra dita naquele instante.
+- **Sincronia.** Todo sfx tem o pico no quadro de um evento visual. O `align_sfx.py` leva cada âncora ao
+  evento visual mais próximo dentro da tolerância (o corte seco nunca é alvo) e adianta o início pelo pico
+  do arquivo; o sfx sem evento por perto fica onde está e sai num aviso. Serve tanto depois do
+  `pick_sfx.py` quanto para sfx escolhidos à mão, sem trocar nenhum arquivo.
 - **Som segue o que se vê.** Um protagonista por evento. O pico do whoosh cai no evento, então o som
   começa antes. Sem som em todo corte: só nas entradas que o perfil pede.
 - **Som por função.** Cada evento que pede som tem uma função (entrada de título, entrada de B-roll, item
@@ -48,6 +53,7 @@ Se a `edit-camera` não estiver `concluido`, pare e sugira terminá-la.
 | --- | --- | --- |
 | `scripts/sound_events.py <_CLAUDE> --cuts cuts_vNN.json --motion motion_vNN.json --camera camera_vNN.json --target -16 --out sound_vNN.json` | junta os eventos e mede a loudness da voz (`ffmpeg ebur128` no áudio do corte) | tempos na sequência, vindos do corte aprovado; ids estáveis entre rodadas |
 | `scripts/pick_sfx.py <_CLAUDE> --sound sound_vNN.json --profile perfis/<perfil> --broll broll_vNN.json --speed 1.1 --cue 120:impact:Pronto. --out sound_vNN.json` | escolhe o som de cada evento pela função, copia o arquivo para `_CLAUDE/assets/sfx/` e alinha o pico na deixa | lê o fps do corte; pula e avisa quando a função não tem som livre; um som por quadro |
+| `scripts/align_sfx.py <_CLAUDE> --sound sound_vNN.json --motion motion_vNN.json --camera camera_vNN.json --tolerance 3 --out sound_vNN.json` | prende o pico de cada sfx ao evento visual mais próximo e grava o evento no efeito | os planos precisam ter o mesmo corte; no empate fica o evento mais cedo; não sobrescreve |
 | `scripts/sfx_peaks.py <arquivos>` | duração, quadro do pico e loudness de cada sfx | o pico define o `start_frame`; som sem áudio falha |
 | `scripts/sfx_level_diff.py <sem_sfx.mp4> <com_sfx.mp4> <quadros> --fps 24` | quantos dB o sfx ficou abaixo do mix em cada deixa | os dois renders precisam ter o mesmo corte |
 | `scripts/sfx_library_index.py perfis/<perfil>/sfx --manifest <manifest.json>` | regrava o `sfx/INDICE.md` da biblioteca | só depois de baixar som novo |
@@ -58,7 +64,9 @@ Se a `edit-camera` não estiver `concluido`, pare e sugira terminá-la.
 2. Rode o `sound_events.py`.
 3. Rode o `pick_sfx.py` com o B-roll, a velocidade e uma `--cue` por frase de impacto ou subida. Leia
    os avisos de som pulado.
-4. Renderize o rascunho. Se o pico passar do teto, baixe `voice.gain_db` em 0,3 dB numa versão nova.
+4. Rode o `align_sfx.py`. Cada aviso de sfx sem evento visual vira decisão: mover a deixa, tirar o som
+   ou aceitar.
+5. Renderize o rascunho. Se o pico passar do teto, baixe `voice.gain_db` em 0,3 dB numa versão nova.
 
 ## Resumo no chat
 Curto: loudness antes e depois, quantos sons e onde, o que falta no catálogo e o caminho do render.

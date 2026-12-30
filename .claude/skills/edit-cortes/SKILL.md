@@ -38,8 +38,8 @@ Se a `edit-preparar` não estiver `concluido`, pare e sugira terminá-la.
   não tem borda limpa por perto. A respiração que fica dentro de um trecho sai no `breaths` do
   `cuts_vNN.json`, em quadros relativos ao início do trecho, e a composição a rebaixa em 24 dB: some
   sem deixar buraco no ritmo.
-- **Cauda do CTA.** Se depois da última palavra quem fala fica olhando para a câmera, o último trecho estica
-  cerca de 1,5 s para segurar o cartão da chamada.
+- **Fim do vídeo.** O último trecho termina na última palavra mais a folga do perfil. O olhar parado para
+  a câmera depois da fala sai: o vídeo acaba quando a fala acaba.
 - **Emendas.** Antes da prévia, o `seam_check.py` escuta cada emenda e aponta quatro problemas:
   - clique: borda acima de −40 dBFS, com `quiet_at`, a borda limpa mais próxima (até 3 frames, sem
     entrar em palavra);

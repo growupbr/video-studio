@@ -18,11 +18,13 @@ export const RemotionRoot: React.FC = () => {
           cameraFile: null,
           soundFile: null,
           brollFile: null,
+          facesFile: null,
           cuts: null,
           motion: null,
           camera: null,
           sound: null,
           broll: null,
+          faces: null,
           speed: 1,
         }}
         calculateMetadata={calculateEditMetadata}

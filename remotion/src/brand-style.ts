@@ -1,9 +1,7 @@
 import { Easing } from "remotion";
 
 export const timing = {
-  enterFrames: 7,
   exitFrames: 5,
-  enterEasing: Easing.out(Easing.cubic),
   exitEasing: Easing.in(Easing.quad),
 };
 
@@ -12,4 +10,12 @@ export const safeZone = {
   bottom: 1920 * 0.2,
   side: 72,
   right: 150,
+};
+
+export const captionStyle = {
+  centerY: 1344,
+  fontSize: 66,
+  lineHeight: 1.15,
+  maxLines: 2,
+  side: safeZone.right,
 };

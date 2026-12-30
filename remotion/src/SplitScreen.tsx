@@ -6,98 +6,45 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { activeBrollItem, BrollItem, BrollPlan } from "./broll-plan";
-import { cameraFrameAt, CameraPlan } from "./camera-plan";
-import { enterProgress, exitProgress } from "./presence";
-
-const PANEL_HEIGHT_RATIO = 0.5;
+import { BrollPlan, PANEL_HEIGHT_RATIO, personShiftAt } from "./broll-plan";
+import { CameraPlan } from "./camera-plan";
+import { MotionItem, panelPresenceAt } from "./motion-plan";
 
 type SplitScreenProps = {
   plan: BrollPlan | null;
   camera: CameraPlan | null;
+  panels: readonly MotionItem[];
+  totalFrames: number;
   children: React.ReactNode;
-};
-
-const itemPresence = (
-  items: BrollItem[],
-  index: number,
-  frame: number,
-  totalFrames: number,
-): number => {
-  const item = items[index];
-  const joinsPrevious =
-    index > 0 && items[index - 1].end_frame === item.start_frame;
-  const joinsNext =
-    index < items.length - 1 && items[index + 1].start_frame === item.end_frame;
-  const entered = joinsPrevious ? 1 : enterProgress(frame, item.start_frame);
-  const exited = joinsNext
-    ? 0
-    : exitProgress(frame, item.end_frame, totalFrames);
-  return entered * (1 - exited);
-};
-
-const splitPresence = (
-  plan: BrollPlan,
-  frame: number,
-  totalFrames: number,
-): number => {
-  const active = activeBrollItem(plan, frame);
-  if (active === null || active.layout !== "split") {
-    return 0;
-  }
-  return itemPresence(
-    plan.items,
-    plan.items.indexOf(active),
-    frame,
-    totalFrames,
-  );
-};
-
-const faceCenterY = (
-  plan: BrollPlan,
-  camera: CameraPlan | null,
-  frame: number,
-  height: number,
-): number => {
-  const faceY = plan.person_face_y * height;
-  if (camera === null) {
-    return faceY;
-  }
-  const cameraFrame = cameraFrameAt(camera, frame);
-  return (
-    (faceY - height / 2) * cameraFrame.scale +
-    height / 2 +
-    cameraFrame.y * height
-  );
 };
 
 export const SplitScreen: React.FC<SplitScreenProps> = ({
   plan,
   camera,
+  panels,
+  totalFrames,
   children,
 }) => {
   const frame = useCurrentFrame();
-  const { height } = useVideoConfig();
+  const { fps, height } = useVideoConfig();
   if (plan === null) {
     return <AbsoluteFill>{children}</AbsoluteFill>;
   }
   const splitHeight = height * PANEL_HEIGHT_RATIO;
-  const personShift =
-    (splitHeight / 2 - faceCenterY(plan, camera, frame, height)) *
-    splitPresence(plan, frame, plan.duration_frames);
+  const personShift = personShiftAt(
+    plan,
+    camera,
+    frame,
+    height,
+    panelPresenceAt(panels, frame, fps, totalFrames),
+  );
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ transform: `translateY(${personShift}px)` }}>
         {children}
       </AbsoluteFill>
-      {plan.items.map((item, index) => {
+      {plan.items.map((item) => {
         const panelHeight = item.layout === "full" ? height : splitHeight;
-        const presence = itemPresence(
-          plan.items,
-          index,
-          frame,
-          plan.duration_frames,
-        );
         return (
           <Sequence
             key={item.id}
@@ -110,7 +57,7 @@ export const SplitScreen: React.FC<SplitScreenProps> = ({
                 position: "absolute",
                 left: 0,
                 right: 0,
-                top: height - panelHeight * presence,
+                top: height - panelHeight,
                 height: panelHeight,
                 overflow: "hidden",
                 backgroundColor: "black",

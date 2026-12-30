@@ -1,58 +1,107 @@
-import { interpolate, Sequence, useCurrentFrame } from "remotion";
+import {
+  interpolate,
+  Sequence,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { AccentEmoji } from "./AccentIcon";
 import { colors, fonts } from "./brand-identity";
-import { safeZone, timing } from "./brand-style";
+import { captionStyle } from "./brand-style";
 import { CaptionBlock, CaptionWord } from "./motion-plan";
+import { enterSpring } from "./motion/timeline";
+import { Screen, stagePresenceAt } from "./screen-plan";
+import { captionCenterY } from "./stage-layout";
 
-const CAPTION_CENTER_Y = 1344;
-const POP_FRAMES = 4;
-const EMPHASIS_POP_FROM = 1.25;
+const CAPTION_SHADOW =
+  "0 2px 4px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 0, 0, 0.55)";
+const EMPHASIS_POP_FROM = 1.14;
+const KEYWORD_POP_FROM = 1.18;
+const BLOCK_POP_FROM = 0.9;
+const ICON_SCALE = 1.25;
+const ICON_POP_FROM = 0.3;
 
-const popScale = (frame: number, from: number): number =>
-  interpolate(frame, [0, POP_FRAMES], [from, 1], {
-    easing: timing.enterEasing,
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+const settle = (progress: number, from: number, to: number): number =>
+  interpolate(progress, [0, 1], [from, to]);
 
-const Word: React.FC<{ word: CaptionWord; localFrame: number }> = ({
+const WordText: React.FC<{ word: CaptionWord; progress: number }> = ({
   word,
-  localFrame,
+  progress,
 }) => {
-  if (!word.keyword && word.emphasis) {
+  if (word.keyword) {
     return (
       <span
         style={{
           display: "inline-block",
-          padding: "0 4px",
-          color: colors.accent,
-          transform: `scale(${popScale(localFrame, EMPHASIS_POP_FROM)})`,
+          padding: "0 14px",
+          borderRadius: 14,
+          backgroundColor: colors.accent,
+          color: colors.surface,
+          textShadow: "none",
+          transform: `scale(${settle(progress, KEYWORD_POP_FROM, 1)})`,
+          transformOrigin: "left center",
         }}
       >
         {word.text}
       </span>
     );
   }
-  if (!word.keyword) {
-    return <span style={{ padding: "0 4px" }}>{word.text}</span>;
+  if (word.emphasis) {
+    return (
+      <span
+        style={{
+          display: "inline-block",
+          padding: "0 4px",
+          color: colors.accent,
+          transform: `scale(${settle(progress, EMPHASIS_POP_FROM, 1)})`,
+          transformOrigin: "left center",
+        }}
+      >
+        {word.text}
+      </span>
+    );
+  }
+  return <span style={{ padding: "0 4px" }}>{word.text}</span>;
+};
+
+const Word: React.FC<{ word: CaptionWord; progress: number }> = ({
+  word,
+  progress,
+}) => {
+  if (word.icon === undefined) {
+    return <WordText word={word} progress={progress} />;
   }
   return (
-    <span
-      style={{
-        display: "inline-block",
-        padding: "0 14px",
-        borderRadius: 14,
-        backgroundColor: colors.accent,
-        color: colors.surface,
-        transform: `scale(${popScale(localFrame, 1.18)})`,
-      }}
-    >
-      {word.text}
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <WordText word={word} progress={progress} />
+      <span
+        style={{
+          display: "inline-block",
+          transform: `scale(${settle(progress, ICON_POP_FROM, 1)})`,
+          filter: "drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55))",
+        }}
+      >
+        <AccentEmoji
+          icon={word.icon}
+          size={Math.round(captionStyle.fontSize * ICON_SCALE)}
+        />
+      </span>
     </span>
   );
 };
 
-const CaptionBlockView: React.FC<{ block: CaptionBlock }> = ({ block }) => {
+const CaptionBlockView: React.FC<{
+  block: CaptionBlock;
+  screens: readonly Screen[];
+  totalFrames: number;
+}> = ({ block, screens, totalFrames }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const presence = stagePresenceAt(
+    screens,
+    frame + block.start_frame,
+    fps,
+    totalFrames,
+  );
   const spoken = block.words.filter(
     (word) => word.start_frame - block.start_frame <= frame,
   );
@@ -60,45 +109,44 @@ const CaptionBlockView: React.FC<{ block: CaptionBlock }> = ({ block }) => {
     <div
       style={{
         position: "absolute",
-        top: CAPTION_CENTER_Y,
-        left: safeZone.right,
-        right: safeZone.right,
+        top: captionCenterY(presence),
+        left: captionStyle.side,
+        right: captionStyle.side,
         display: "flex",
+        flexWrap: "wrap",
         justifyContent: "center",
-        transform: "translateY(-50%)",
+        alignItems: "center",
+        gap: 10,
+        color: colors.text,
+        fontFamily: fonts.caption,
+        fontWeight: fonts.captionWeight,
+        fontSize: captionStyle.fontSize,
+        lineHeight: captionStyle.lineHeight,
+        textShadow: CAPTION_SHADOW,
+        transform: `translateY(-50%) scale(${settle(enterSpring(frame, 0, fps, "snappy"), BLOCK_POP_FROM, 1)})`,
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 10,
-          padding: "16px 26px",
-          borderRadius: 22,
-          backgroundColor: colors.surface,
-          color: colors.text,
-          fontFamily: fonts.caption,
-          fontWeight: 800,
-          fontSize: 66,
-          lineHeight: 1.15,
-          transform: `scale(${popScale(frame, 0.9)})`,
-        }}
-      >
-        {spoken.map((word) => (
-          <Word
-            key={word.start_frame}
-            word={word}
-            localFrame={frame - (word.start_frame - block.start_frame)}
-          />
-        ))}
-      </div>
+      {spoken.map((word) => (
+        <Word
+          key={word.start_frame}
+          word={word}
+          progress={enterSpring(
+            frame,
+            word.start_frame - block.start_frame,
+            fps,
+            "snappy",
+          )}
+        />
+      ))}
     </div>
   );
 };
 
-export const Captions: React.FC<{ blocks: CaptionBlock[] }> = ({ blocks }) => (
+export const Captions: React.FC<{
+  blocks: CaptionBlock[];
+  screens: readonly Screen[];
+  totalFrames: number;
+}> = ({ blocks, screens, totalFrames }) => (
   <>
     {blocks.map((block) => (
       <Sequence
@@ -107,7 +155,11 @@ export const Captions: React.FC<{ blocks: CaptionBlock[] }> = ({ blocks }) => (
         from={block.start_frame}
         durationInFrames={block.end_frame - block.start_frame}
       >
-        <CaptionBlockView block={block} />
+        <CaptionBlockView
+          block={block}
+          screens={screens}
+          totalFrames={totalFrames}
+        />
       </Sequence>
     ))}
   </>

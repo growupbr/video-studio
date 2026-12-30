@@ -77,3 +77,15 @@ mudar: as skills só mudam quando a pessoa pede (seção 5).
   código. O código é TypeScript, sem comentários, com nomes em inglês.
 - O rascunho sai em resolução menor e o render final em 1080×1920, no fps do bruto.
 - O render roda em segundo plano, e a espera não gasta limite.
+- **Determinismo:** o mesmo plano dá o mesmo vídeo, quadro a quadro. Por isso o
+  `remotion.config.ts` fixa o OpenGL em `swangle`, por software: na GPU o Chrome rasteriza texto,
+  sombra e `filter` com variação entre execuções. Custa um render de 2 a 3 vezes mais lento. Tudo o
+  que muda a imagem vem do plano e do `frame`, nunca de `Math.random`, `Date` ou do tempo do relógio.
+  Para conferir que dois renders têm a mesma imagem, compare só o vídeo:
+  `ffmpeg -v error -i <render> -map 0:v -f md5 -`. O `motion_review.py same` compara o arquivo
+  inteiro, que muda quando só os metadados mudam.
+- **Zona segura:** texto e elemento ficam dentro do `safeZone` de `brand-style.ts`, longe da barra do
+  topo, da legenda do app embaixo e dos botões à direita.
+- **Zonas ocupadas:** o rosto, com 15% de margem, e a faixa da legenda. O cartão é posicionado pelo
+  `placeItems`, e o ícone solto pelo `placeAccents`. Nenhum elemento cobre o rosto nem a legenda. A
+  única exceção é o `icon` preso a uma palavra da legenda, que existe para dar foco a ela.

@@ -1,4 +1,7 @@
+import { cameraFrameAt, CameraPlan } from "./camera-plan";
 import { fetchStaticJson, isRecord } from "./static-json";
+
+export const PANEL_HEIGHT_RATIO = 0.5;
 
 export type BrollLayout = "split" | "full";
 
@@ -94,3 +97,40 @@ export const loadBrollPlan = async (
   signal: AbortSignal | null,
 ): Promise<BrollPlan> =>
   parseBrollPlan(await fetchStaticJson(planFile, signal), planFile);
+
+const faceCenterY = (
+  plan: BrollPlan,
+  camera: CameraPlan | null,
+  frame: number,
+  height: number,
+): number => {
+  const faceY = plan.person_face_y * height;
+  if (camera === null) {
+    return faceY;
+  }
+  const cameraFrame = cameraFrameAt(camera, frame);
+  return (
+    (faceY - height / 2) * cameraFrame.scale +
+    height / 2 +
+    cameraFrame.y * height
+  );
+};
+
+export const personShiftAt = (
+  plan: BrollPlan,
+  camera: CameraPlan | null,
+  frame: number,
+  height: number,
+  panelPresence: number,
+): number => {
+  const weight =
+    activeBrollItem(plan, frame)?.layout === "split" ? 1 : panelPresence;
+  if (weight === 0) {
+    return 0;
+  }
+  return (
+    weight *
+    ((height * PANEL_HEIGHT_RATIO) / 2 -
+      faceCenterY(plan, camera, frame, height))
+  );
+};
